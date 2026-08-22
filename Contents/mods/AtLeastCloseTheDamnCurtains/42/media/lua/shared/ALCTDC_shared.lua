@@ -1,0 +1,142 @@
+-- =============================================================================
+-- ALCTDC_shared.lua   (loaded on client AND server)
+-- =============================================================================
+-- Namespace + logging + config. "ALCTDC" = At Least Close The Damn Curtains.
+-- =============================================================================
+
+ALCTDC = ALCTDC or {}
+
+function ALCTDC.log(msg)
+    print("[ALCTDC] " .. tostring(msg))
+end
+
+-- Warnings are ALWAYS printed (unlike debug logs), so a misconfiguration is
+-- visible in the console without crashing the game.
+function ALCTDC.warn(msg)
+    print("[ALCTDC] WARNING: " .. tostring(msg))
+end
+
+-- Window barricade side mode (1-based, matches sandbox-options order).
+ALCTDC.WINMODE_NONE     = 1
+ALCTDC.WINMODE_INTERIOR = 2
+ALCTDC.WINMODE_EXTERIOR = 3
+ALCTDC.WINMODE_BOTH     = 4
+
+-- Durability preset -> fraction of max condition. Shared by hammer AND weapon.
+ALCTDC.DURABILITY_FRACTIONS = { 0.10, 0.25, 0.50, 0.75, 0.90, 1.00 }
+-- Kept for backwards compatibility with existing references.
+ALCTDC.HAMMER_FRACTIONS = ALCTDC.DURABILITY_FRACTIONS
+
+-- Food amount preset -> multiplier applied to the base can count.
+-- 1 = None (disabled), then Very Low .. Very High.
+ALCTDC.FOOD_MULTIPLIERS = { 0.0, 0.2, 0.5, 1.0, 1.5, 2.0 }
+ALCTDC.FOODAMT_NONE = 1
+
+-- Defaults used as fallback when a min/max range is invalid.
+ALCTDC.DEFAULT_PLANK_MIN = 2
+ALCTDC.DEFAULT_PLANK_MAX = 3
+
+function ALCTDC.getConfig()
+    local sv = SandboxVars.ALCTDC or {}
+
+    -- --- Validate the random-plank range -------------------------------------
+    -- If max < min, the range is invalid. Per design decision: fall back to the
+    -- defaults AND warn in the console (no crash, no silent "fixing" that hides
+    -- the mistake from the player).
+    local pMin = sv.PlanksMinRandomAmount or ALCTDC.DEFAULT_PLANK_MIN
+    local pMax = sv.PlanksMaxRandomAmount or ALCTDC.DEFAULT_PLANK_MAX
+    if pMax < pMin then
+        ALCTDC.warn("Random plank range is invalid (min=" .. tostring(pMin)
+            .. " > max=" .. tostring(pMax) .. "). Falling back to defaults ("
+            .. ALCTDC.DEFAULT_PLANK_MIN .. "-" .. ALCTDC.DEFAULT_PLANK_MAX
+            .. "). Please fix your sandbox settings.")
+        pMin = ALCTDC.DEFAULT_PLANK_MIN
+        pMax = ALCTDC.DEFAULT_PLANK_MAX
+    end
+
+    return {
+        closeCurtains        = (sv.CloseCurtains ~= false),
+        addSheets            = (sv.AddSheets ~= false),
+
+        -- NOTE: the old "Barricade" master toggle is GONE. Barricading is now
+        -- driven entirely by WindowBarricadeMode (None by default) and
+        -- BarricadeDoors (false by default).
+        windowBarricadeMode  = sv.WindowBarricadeMode or ALCTDC.WINMODE_NONE,
+        barricadeDoors       = (sv.BarricadeDoors == true),
+
+        barricadePlanks      = sv.BarricadePlanks or 2,
+        randomBarricade      = (sv.RandomAmountOfBarricade ~= false),
+        planksMinRandom      = pMin,
+        planksMaxRandom      = pMax,
+
+        giveHammer           = (sv.GiveHammerToPlayer == true),  -- default false
+        hammerDurability     = sv.HammerDurability or 2,
+
+        -- No more give-toggles: an amount of 0 means "give none". Defaults 0.
+        nailsAmount          = sv.NailsAmount or 0,
+        nailsRandom          = (sv.NailsRandomAmount == true),
+
+        planksAmount         = sv.PlanksAmount or 0,
+        planksRandom         = (sv.PlanksRandomAmount == true),
+
+        -- Food: enum amount (1=None) + optional dependency on food scarcity.
+        foodAmount           = sv.GiveFoodAmount or ALCTDC.FOODAMT_NONE,
+        foodDependsOnScarcity = (sv.DependOnFoodScarcity ~= false),  -- default true
+
+        -- Weapon: enum choice (1=None default) + shared durability preset.
+        weaponChoice         = sv.GiveWeapon or 1,   -- default 1 = no weapon
+        weaponDurability     = sv.WeaponDurability or 4,  -- default 4 = high
+    }
+end
+
+-- Weapon preset (1-based, matches sandbox-options order). Index 1 = none.
+-- Hammer is intentionally NOT here -- it has its own dedicated option.
+-- IDs confirmed against B42 vanilla; instanceItem() is guarded and logs a
+-- warning if one is ever wrong, so a bad ID is skipped rather than crashing.
+ALCTDC.WEAPON_ITEMS = {
+    nil,                       -- 1:  No weapon
+    "Base.KitchenKnife",       -- 2:  Kitchen knife (default)
+    "Base.Wrench",             -- 3:  Wrench
+    "Base.Broom",              -- 4:  Broom
+    "Base.Mop",                -- 5:  Mop
+    "Base.BaseballBat",        -- 6:  Baseball bat
+    "Base.GardenFork",         -- 7:  Garden fork
+    "Base.Shovel",             -- 8:  Shovel
+    "Base.Handiknife",         -- 9:  Handi-knife
+    "Base.Multitool",          -- 10: Multi-tool
+    "Base.HuntingKnife",       -- 11: Hunting knife
+    "Base.HandAxe",            -- 12: Hatchet
+    "Base.WoodAxe",            -- 13: Wood axe
+    "Base.Axe",                -- 14: Firefighter axe (vanilla "Axe")
+    "Base.Crowbar",            -- 15: Crowbar
+    "Base.Katana",             -- 16: Katana
+    "Base.Pistol",             -- 17: M9 handgun (loaded)
+}
+-- Index of the pistol, so we know to load it after spawning.
+ALCTDC.WEAPON_PISTOL_INDEX = 17
+
+-- Canned / non-perishable foods (full confirmed B42 vanilla list).
+ALCTDC.CANNED_FOODS = {
+    "Base.TinnedBeans",
+    "Base.CannedCarrots2",
+    "Base.CannedChili",
+    "Base.CannedCorn",
+    "Base.CannedCornedBeef",
+    "Base.Dogfood",
+    "Base.CannedMilk",
+    "Base.CannedFruitBeverage",
+    "Base.CannedFruitCocktail",
+    "Base.CannedMushroomSoup",
+    "Base.CannedPeaches",
+    "Base.CannedPeas",
+    "Base.CannedPineapple",
+    "Base.CannedPotato2",
+    "Base.CannedSardines",
+    "Base.CannedBolognese",
+    "Base.CannedTomato2",
+    "Base.TunaTin",
+    "Base.TinnedSoup",
+}
+
+return ALCTDC
+

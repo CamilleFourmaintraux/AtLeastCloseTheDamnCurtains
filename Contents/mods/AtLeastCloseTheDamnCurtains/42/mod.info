@@ -1,0 +1,7 @@
+name=At Least Close The Damn Curtains
+id=AtLeastCloseTheDamnCurtains
+description=Closes curtains and sheets in your starting house at spawn. Optional barricading and starting supplies (hammer, nails, planks, canned food, a weapon). Spawn-selector compatible. Available in EN, FR, ES, PT, IT, DE.
+poster=poster.png
+icon=poster.png
+author=Cam3
+modversion=1.9.0
