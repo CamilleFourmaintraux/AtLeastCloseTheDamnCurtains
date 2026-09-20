@@ -69,6 +69,10 @@ function ALCTDC.getConfig()
         planksMinRandom      = pMin,
         planksMaxRandom      = pMax,
 
+        -- Barricades only on the ground floor (Z=0) unless disabled. Curtains
+        -- and sheets are unaffected and still applied on every floor.
+        restrictToFirstFloor = (sv.RestrictBarricadesToFirstFloor ~= false),  -- default true
+
         giveHammer           = (sv.GiveHammerToPlayer == true),  -- default false
         hammerDurability     = sv.HammerDurability or 2,
 
@@ -86,6 +90,20 @@ function ALCTDC.getConfig()
         -- Weapon: enum choice (1=None default) + shared durability preset.
         weaponChoice         = sv.GiveWeapon or 1,   -- default 1 = no weapon
         weaponDurability     = sv.WeaponDurability or 4,  -- default 4 = high
+
+        givePencil           = (sv.GivePencil == true),
+        giveWatch            = (sv.GiveWatch == true),
+        giveFlashlight       = (sv.GiveFlashlight == true),
+
+        turnOnLight          = (sv.TurnOnLight ~= false),  -- default true
+
+        -- TV / radio. on/off is independent of the preset channel/volume.
+        tvOn                 = (sv.TVOn == true),
+        tvChannel            = sv.TVChannel or 1,   -- 1 = Unchanged
+        tvVolume             = sv.TVVolume or 3,    -- 3 = Lowest (10%)
+        radioOn              = (sv.RadioOn == true),
+        radioChannel         = sv.RadioChannel or 1,
+        radioVolume          = sv.RadioVolume or 3,
     }
 end
 
@@ -136,6 +154,36 @@ ALCTDC.CANNED_FOODS = {
     "Base.CannedTomato2",
     "Base.TunaTin",
     "Base.TinnedSoup",
+}
+
+-- Volume preset (1-based). Index 1 = Unchanged (leave as-is).
+ALCTDC.DEVICE_VOLUMES = { nil, 0.0, 0.10, 0.25, 0.50, 0.75, 1.00 }
+
+-- TV channel preset (1-based). Index 1 = Unchanged (let vanilla decide).
+ALCTDC.TV_CHANNELS = {
+    nil,  -- 1: Unchanged
+    200,  -- Triple-N
+    201,  -- WBLN News
+    203,  -- Life and Living TV
+    204,  -- TURBO TV
+    205,  -- PawsTV
+    206,  -- KPATV
+    207,  -- Music Video Channel
+    208,  -- National Sports TV
+    209,  -- Brannan Movie Channel
+    210,  -- GBC
+}
+
+-- Radio channel preset (1-based). Frequencies in kHz. Index 1 = Unchanged.
+ALCTDC.RADIO_CHANNELS = {
+    nil,  -- 1: Unchanged
+    89400,   -- Hitz FM
+    91200,   -- Civilian Radio
+    93200,   -- LBMW Kentucky Radio
+    94200,   -- Upper South Radio
+    98000,   -- NNR Radio
+    101200,  -- KnoxTalk Radio
+    107600,  -- Unknown Frequency
 }
 
 return ALCTDC

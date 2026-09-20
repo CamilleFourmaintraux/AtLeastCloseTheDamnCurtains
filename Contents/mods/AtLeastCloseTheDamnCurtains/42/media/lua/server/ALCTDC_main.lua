@@ -155,12 +155,19 @@ end
 function ALCTDC.processWindow(window, player, cfg)
     if not window then return false end
 
+    -- Sheets/curtains only make sense on windows facing OUTSIDE. In big public
+    -- buildings, interior windows (office cubicles, meeting rooms) return
+    -- isExterior()==false and are left alone.
+    local isExterior = not (window.isExterior) or window:isExterior()
+
     local did = false
     if cfg.closeCurtains then
         local curtain = window.HasCurtains and window:HasCurtains() or nil
         if curtain then
+            -- Closing an existing curtain is harmless anywhere, so we allow it.
             if ALCTDC.closeCurtainObject(curtain, player) then did = true end
-        elseif cfg.addSheets then
+        elseif cfg.addSheets and isExterior then
+            -- Only ADD a sheet to an exterior window.
             if window.addSheet then
                 window:addSheet(player)
                 local sheet = window.HasCurtains and window:HasCurtains() or nil
@@ -170,11 +177,22 @@ function ALCTDC.processWindow(window, player, cfg)
         end
     end
 
-    if cfg.windowBarricadeMode ~= ALCTDC.WINMODE_NONE then
-        if ALCTDC.barricadeWindow(window, player, cfg) then did = true end
+    if cfg.windowBarricadeMode ~= ALCTDC.WINMODE_NONE and isExterior then
+        -- Ground-floor restriction (barricades only).
+        if (not cfg.restrictToFirstFloor) or ALCTDC.isGroundFloor(window) then
+            if ALCTDC.barricadeWindow(window, player, cfg) then did = true end
+        end
     end
 
     return did
+end
+
+-- True if the object sits on the ground floor (Z == 0).
+function ALCTDC.isGroundFloor(obj)
+    local sq = obj.getSquare and obj:getSquare() or nil
+    if sq then return sq:getZ() == 0 end
+    -- If we can't tell, be permissive (treat as ground) rather than skip.
+    return true
 end
 
 function ALCTDC.processDoor(door, player, cfg)
@@ -200,8 +218,18 @@ function ALCTDC.processDoor(door, player, cfg)
                     did = true
                 end
             else
+                -- FIX: use the two-argument addSheet(inside, chr). The one-arg
+                -- version decides the side from the PLAYER'S position relative to
+                -- the door, but at spawn the player stands in one spot and is not
+                -- on the right side of every door -- so doors facing away (the
+                -- "bottom-left / bottom-right" ones) silently got no sheet. Asking
+                -- explicitly for the INSIDE face places the sheet on every glass
+                -- door regardless of where the player is standing.
                 if door.addSheet then
-                    door:addSheet(player)
+                    -- pcall guards against the rare door that rejects the inside
+                    -- face; we then fall back to the one-arg version.
+                    local ok = pcall(function() door:addSheet(true, player) end)
+                    if not ok then door:addSheet(player) end
                     if door.setCurtainOpen then
                         door:setCurtainOpen(false)
                         if door.transmitSetCurtainOpen then door:transmitSetCurtainOpen(false) end
@@ -213,7 +241,9 @@ function ALCTDC.processDoor(door, player, cfg)
     end
 
     if cfg.barricadeDoors then
-        if ALCTDC.barricadeDoor(door, player, cfg) then did = true end
+        if (not cfg.restrictToFirstFloor) or ALCTDC.isGroundFloor(door) then
+            if ALCTDC.barricadeDoor(door, player, cfg) then did = true end
+        end
     end
 
     return did
@@ -350,6 +380,23 @@ function ALCTDC.giveSupplies(player, cfg)
             end
         end
     end
+
+    -- Small extras.
+    if cfg.givePencil then
+        local pencil = instanceItem("Base.Pencil")
+        if pencil then inv:AddItem(pencil); ALCTDC.log("Gave a pencil.")
+        else ALCTDC.warn("Unknown item id 'Base.Pencil' (skipped).") end
+    end
+    if cfg.giveWatch then
+        local watch = instanceItem("Base.WristWatch_Right_DigitalBlack")
+        if watch then inv:AddItem(watch); ALCTDC.log("Gave a watch.")
+        else ALCTDC.warn("Unknown item id 'Base.WristWatch_Right_DigitalBlack' (skipped).") end
+    end
+    if cfg.giveFlashlight then
+        local torch = instanceItem("Base.HandTorch")
+        if torch then inv:AddItem(torch); ALCTDC.log("Gave a flashlight.")
+        else ALCTDC.warn("Unknown item id 'Base.HandTorch' (skipped).") end
+    end
 end
 
 -- Load the pistol's magazine and chamber a round so it can fire immediately.
@@ -367,6 +414,136 @@ function ALCTDC.loadPistol(pistol)
         if pistol.setJammed then pistol:setJammed(false) end
     end)
     ALCTDC.log("Loaded the pistol.")
+end
+
+-- ============================ LIGHTS =======================================
+
+-- Turn on the light switch(es) in the player's room; fall back to the whole
+-- building if we can't resolve the room. Wrapped in pcall because the light
+-- switch API is finicky and varies between builds.
+function ALCTDC.turnOnLights(player, buildingDef)
+    local function activateSwitch(sw)
+        if not sw then return end
+        pcall(function()
+            -- A switch is "on" when active. Only toggle if currently off.
+            local isActive = sw.getActivated and sw:getActivated()
+            if isActive == nil and sw.isActivated then isActive = sw:isActivated() end
+            if isActive == false then
+                if sw.toggle then sw:toggle()
+                elseif sw.setActivated then sw:setActivated(true) end
+            elseif isActive == nil then
+                -- State unknown: try setActivated(true) as a safe best-effort.
+                if sw.setActivated then sw:setActivated(true) end
+            end
+        end)
+    end
+
+    -- Preferred: just the player's current room.
+    local sq = player:getCurrentSquare()
+    local room = sq and sq.getRoom and sq:getRoom() or nil
+    local switched = false
+    if room and room.getLightSwitches then
+        local list = room:getLightSwitches()
+        if list and list:size() > 0 then
+            for i = 0, list:size() - 1 do
+                activateSwitch(list:get(i))
+                switched = true
+            end
+        end
+    end
+    if switched then
+        ALCTDC.log("Turned on the light(s) in the spawn room.")
+        return
+    end
+
+    -- Fallback: every switch in every room of the building.
+    if buildingDef and buildingDef.getRooms then
+        local rooms = buildingDef:getRooms()
+        local any = false
+        for i = 0, rooms:size() - 1 do
+            local rdef = rooms:get(i)
+            local iroom = rdef and rdef:getIsoRoom()
+            if iroom and iroom.getLightSwitches then
+                local list = iroom:getLightSwitches()
+                if list then
+                    for j = 0, list:size() - 1 do
+                        activateSwitch(list:get(j))
+                        any = true
+                    end
+                end
+            end
+        end
+        ALCTDC.log(any and "Turned on all light(s) in the building (fallback)."
+                       or "No light switches found to turn on.")
+    end
+end
+
+-- ============================ TV / RADIO ===================================
+
+-- Apply a preset channel + volume + on/off to one device (TV or radio).
+local function applyDevice(deviceData, isTV, cfg)
+    if not deviceData then return end
+    pcall(function()
+        local chanTable = isTV and ALCTDC.TV_CHANNELS or ALCTDC.RADIO_CHANNELS
+        local chanPreset = isTV and cfg.tvChannel or cfg.radioChannel
+        local volPreset  = isTV and cfg.tvVolume or cfg.radioVolume
+        local turnOn     = isTV and cfg.tvOn or cfg.radioOn
+
+        -- Channel: index 1 = Unchanged (leave as-is), else a channel value.
+        local chan = chanTable[chanPreset]
+        if type(chan) == "number" and deviceData.setChannel then
+            deviceData:setChannel(chan)
+        end
+
+        -- Volume: index 1 = Unchanged (leave as-is), else a float 0.0..1.0.
+        local vol = ALCTDC.DEVICE_VOLUMES[volPreset]
+        if vol ~= nil and deviceData.setDeviceVolume then
+            deviceData:setDeviceVolume(vol)
+        end
+
+        -- On/off.
+        if deviceData.setIsTurnedOn then
+            deviceData:setIsTurnedOn(turnOn == true)
+        end
+        -- Sync to clients.
+        if deviceData.transmitPresets then deviceData:transmitPresets() end
+    end)
+end
+
+-- Scan the building for TV/radio objects and configure them.
+function ALCTDC.configureDevices(player, buildingDef, cfg)
+    if not buildingDef or not buildingDef.getRooms then return end
+    local rooms = buildingDef:getRooms()
+    local count = 0
+    for i = 0, rooms:size() - 1 do
+        local rdef = rooms:get(i)
+        local iroom = rdef and rdef:getIsoRoom()
+        if iroom then
+            local squares = iroom:getSquares()
+            if squares then
+                for s = 0, squares:size() - 1 do
+                    local sq = squares:get(s)
+                    if sq then
+                        local objects = sq:getObjects()
+                        for k = 0, objects:size() - 1 do
+                            local o = objects:get(k)
+                            -- A TV/radio object exposes getDeviceData().
+                            if o and o.getDeviceData then
+                                local dd = o:getDeviceData()
+                                if dd then
+                                    -- getIsTelevision() distinguishes TV vs radio.
+                                    local isTV = dd.getIsTelevision and dd:getIsTelevision()
+                                    applyDevice(dd, isTV == true, cfg)
+                                    count = count + 1
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    ALCTDC.log("Configured " .. count .. " TV/radio device(s).")
 end
 
 -- ============================ MAIN APPLY ===================================
@@ -465,6 +642,12 @@ function ALCTDC.applyToStartingHouse(player)
     for _, d in ipairs(doors) do
         if ALCTDC.processDoor(d, player, cfg) then changed = changed + 1 end
     end
+
+    if cfg.turnOnLight then
+        ALCTDC.turnOnLights(player, buildingDef)
+    end
+
+    ALCTDC.configureDevices(player, buildingDef, cfg)
 
     ALCTDC.giveSupplies(player, cfg)
 

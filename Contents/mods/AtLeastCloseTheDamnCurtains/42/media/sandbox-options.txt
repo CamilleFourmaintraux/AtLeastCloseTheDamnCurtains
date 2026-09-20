@@ -16,6 +16,14 @@ option ALCTDC.AddSheets
     translation = ALCTDC_AddSheets,
 }
 
+option ALCTDC.TurnOnLight
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_TurnOnLight,
+}
+
 option ALCTDC.WindowBarricadeMode
 {
     type = enum,
@@ -70,6 +78,14 @@ option ALCTDC.BarricadePlanks
     default = 2,
     page = ALCTDC,
     translation = ALCTDC_BarricadePlanks,
+}
+
+option ALCTDC.RestrictBarricadesToFirstFloor
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_RestrictBarricadesToFirstFloor,
 }
 
 option ALCTDC.GiveHammerToPlayer
@@ -162,4 +178,84 @@ option ALCTDC.WeaponDurability
     page = ALCTDC,
     translation = ALCTDC_WeaponDurability,
     valueTranslation = ALCTDC_WeaponDurabilities,
+}
+
+option ALCTDC.GivePencil
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GivePencil,
+}
+
+option ALCTDC.GiveWatch
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveWatch,
+}
+
+option ALCTDC.GiveFlashlight
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveFlashlight,
+}
+
+option ALCTDC.TVOn
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_TVOn,
+}
+
+option ALCTDC.TVChannel
+{
+    type = enum,
+    numValues = 11,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_TVChannel,
+    valueTranslation = ALCTDC_TVChannels,
+}
+
+option ALCTDC.TVVolume
+{
+    type = enum,
+    numValues = 7,
+    default = 3,
+    page = ALCTDC,
+    translation = ALCTDC_TVVolume,
+    valueTranslation = ALCTDC_DeviceVolumes,
+}
+
+option ALCTDC.RadioOn
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_RadioOn,
+}
+
+option ALCTDC.RadioChannel
+{
+    type = enum,
+    numValues = 8,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_RadioChannel,
+    valueTranslation = ALCTDC_RadioChannels,
+}
+
+option ALCTDC.RadioVolume
+{
+    type = enum,
+    numValues = 7,
+    default = 3,
+    page = ALCTDC,
+    translation = ALCTDC_RadioVolume,
+    valueTranslation = ALCTDC_DeviceVolumes,
 }
