@@ -4,4 +4,5 @@ description=Closes curtains and sheets in your starting house at spawn, turns on
 poster=poster.png
 icon=poster.png
 author=Cam3
-modversion=1.10.0
+modversion=1.10.1
+incompatible=\BarricadedTraitb42,\BarricadedTrait,\BarricadedStartb42,\BarricadedStart

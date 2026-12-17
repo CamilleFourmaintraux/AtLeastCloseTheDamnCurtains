@@ -1,5 +1,23 @@
 VERSION = 1,
 
+option ALCTDC.EnabledForCharacters
+{
+    type = enum,
+    numValues = 4,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_EnabledForCharacters,
+    valueTranslation = ALCTDC_EnabledForCharactersValues,
+}
+
+option ALCTDC.RemoveZombiesOnRespawn
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_RemoveZombiesOnRespawn,
+}
+
 option ALCTDC.CloseCurtains
 {
     type = boolean,
@@ -42,19 +60,11 @@ option ALCTDC.BarricadeDoors
     translation = ALCTDC_BarricadeDoors,
 }
 
-option ALCTDC.RandomAmountOfBarricade
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_RandomAmountOfBarricade,
-}
-
 option ALCTDC.PlanksMinRandomAmount
 {
     type = integer,
     min = 0,
-    max = 3,
+    max = 4,
     default = 2,
     page = ALCTDC,
     translation = ALCTDC_PlanksMinRandomAmount,
@@ -68,16 +78,6 @@ option ALCTDC.PlanksMaxRandomAmount
     default = 3,
     page = ALCTDC,
     translation = ALCTDC_PlanksMaxRandomAmount,
-}
-
-option ALCTDC.BarricadePlanks
-{
-    type = integer,
-    min = 1,
-    max = 4,
-    default = 2,
-    page = ALCTDC,
-    translation = ALCTDC_BarricadePlanks,
 }
 
 option ALCTDC.RestrictBarricadesToFirstFloor

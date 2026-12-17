@@ -1,0 +1,164 @@
+[ v1.0.0 ]
+Added
+- Automatically closes all curtains in your starting house when you spawn.
+- Optionally hangs sheets on windows that have no curtains.
+- Optional sandbox setting to barricade the starting house.
+- Configurable number of planks per barricaded window side.
+[ ------ ]
+
+[ v1.1.0 ]
+Added
+- New sandbox option: random amount of planks per barricade.
+- New sandbox option: include large windows / patio doors (off by default).
+
+Changed
+- Barricades now cover the whole starting house, not just the spawn room.
+- Internal namespace renamed to ALCTDC.
+
+Fixed
+- Curtains now actually close (sheets are closed too).
+- Reloading a save no longer adds extra planks to already-barricaded windows.
+[ ------ ]
+
+[ v1.2.0 ]
+Added
+- Sheets are now also added to glass exterior doors when "Add sheets" is on.
+- New sandbox option: also barricade exterior doors (gives you a damaged hammer so you can escape).
+
+Changed
+- Patio / sliding glass doors are only touched when "Include large windows" is on.
+
+Fixed
+- Sandbox labels now display correctly (translations converted to B42 JSON format).
+[ ------ ]
+
+[ v1.3.0 ]
+Added
+- Giving a hammer is now its own option (default on), with configurable durability (Very low to Full, default Low).
+- New options: give nails (with fixed or random amount) and give planks (with fixed or random amount) at spawn.
+
+Changed
+- Compatible with spawn-selector mods: the mod now waits until your character is settled inside a building before acting, instead of firing at the initial spawn.
+- Barricades are now placed on the correct side: windows are configurable (None / Interior / Exterior / Both, default Exterior), doors are always interior-side so you can still get out.
+- Default planks per side changed to 2.
+- Random amount of planks is now ON by default.
+[ ------ ]
+
+[ v1.4.0 ]
+Added
+- New options: random planks minimum (default 2) and maximum (default 3). Invalid ranges fall back to defaults with a console warning (no crash).
+
+Changed
+- Spawn-selector compatibility reworked: the mod now waits until the whole building has streamed in (checking every room's loaded squares) before acting. Works with vanilla spawns and spawn-selector mods.
+- Removed the redundant "Barricade the starting house" toggle. Barricading is now driven by "Window barricade side" (default None) and "Barricade doors" (default off).
+- Renamed "Also barricade exterior doors" to "Barricade doors".
+- Default "Planks per side" and supply "Planks amount" are now 2.
+[ ------ ]
+
+[ v1.4.1 ]
+Changed
+- Removed the "Give nails" and "Give planks" toggles: set the amount to 0 for none.
+- "Planks per side" moved next to the random min/max settings.
+- Relabelled a few options and tooltips for clarity.
+
+Fixed
+- Windows and doors on the bottom-left / bottom-right sides are now detected and processed too (previously only top-left / top-right were handled).
+- Only doors leading outside are barricaded now. Interior doors (bedroom, bathroom, etc.) are left alone.
+[ ------ ]
+
+[ v1.5.0 ]
+Changed
+- Removed the "Include large windows and patio doors" option and all window/door type guessing: every window and every exterior door is now handled uniformly (the game does not reliably distinguish these types anyway).
+- "Give nails" / "Give planks": amount now defaults to 0 (none) and random defaults to off.
+
+Fixed
+- Hammer durability labels no longer break the Sandbox Settings UI (percent signs are now escaped).
+[ ------ ]
+
+[ v1.6.0 ]
+Added
+- New option: give food supplies - a plastic bag with a few random canned goods, amount loosely following the canned-food loot rarity.
+- New option: give a weapon - pick one realistic melee weapon to start with.
+
+Changed
+- "Give a hammer" now defaults to OFF (nothing is barricaded by default, so no hammer is needed by default).
+[ ------ ]
+
+[ v1.7.0 ]
+Added
+- New option: weapon durability (Very low to Full), like the hammer's.
+- New option: food amount can follow the world's non-perishable food loot scarcity.
+
+Changed
+- Removed the hammer from the weapon list (it has its own dedicated option).
+- Weapon list expanded: kitchen knife, wrench, broom, mop, baseball bat, garden fork, shovel, handi-knife, multi-tool, hunting knife, hatchet, wood axe, firefighter axe, crowbar, katana, and a loaded M9 handgun.
+- Given weapons are now equipped in hand at spawn; the M9 comes loaded and chambered.
+- If enabled, the hammer is now equipped in hand at spawn too.
+- Food is now an amount scale (None / Very low / Low / Normal / High / Very high) instead of on/off.
+- Canned food is now placed inside the plastic bag (bag in your inventory, cans in the bag). At least one can when enabled.
+[ ------ ]
+
+[ v1.7.1 ]
+Added
+- Translations: French, Spanish, Portuguese, Italian, German.
+
+Changed
+- "Give a weapon" now defaults to No weapon.
+- Weapon durability now defaults to High (75%).
+- "Food amount follows loot scarcity" now defaults to on.
+
+Fixed
+- Fixed the plastic bag item id.
+[ ------ ]
+
+[ v1.8.0 ]
+Added
+- New option: barricade the ground floor only (on by default). Curtains and sheets still apply on every floor.
+- New option: give a pencil (off by default).
+- New option: give a watch (off by default).
+
+Changed
+- Sheets are now only added to windows that face outside, so interior windows in large public buildings (office cubicles, meeting rooms) are left alone.
+[ ------ ]
+
+[ v1.8.1 ]
+Fixed
+- Glass doors facing away from the spawn point (bottom-left / bottom-right orientations) now reliably get a sheet. This applies to every glass door type, including the brown doors with a large central pane.
+[ ------ ]
+
+[ v1.9.0 ]
+Added
+- New option: turn on the light in your spawn room so a house with all curtains closed isn't pitch black (on by default). Falls back to turning on every light in the building if the room's switch can't be found.
+- New option: give a flashlight (off by default).
+[ ------ ]
+
+[ v1.9.1 ]
+Fixed
+- Fixed the watch item id (the "give a watch" option now actually gives a watch).
+- Fixed an error when turning on lights: the light switch toggle was being called incorrectly.
+[ ------ ]
+
+[ v1.10.0 ]
+Added
+- New TV options: turn the TV(s) on or off at spawn, set their channel (Unchanged / Triple-N / WBLN News / Life and Living TV / TURBO / PawsTV / KPATV / Music Video / National Sports / Brannan Movie / GBC) and their volume (Unchanged / Mute to Highest). Channel and volume apply whether the TV is on or off.
+- New radio options: the same on/off, channel (Unchanged / Hitz FM / Civilian Radio / LBMW / Upper South / NNR / KnoxTalk / Unknown Frequency) and volume settings.
+
+Changed
+- By default both the TV and radio are off, so you don't spawn blasting sound that draws in every zombie nearby. Channels default to Unchanged (the game decides) and volume to Lowest.
+[ ------ ]
+
+[ 10/26/26 v1.10.1 ]
+Added
+- New option "Characters affected": apply the mod to every character, the first character only, the first two characters only, or every character except the first. A new character is created each time you respawn after dying in the same save.
+- New option "Remove zombies from your house on respawn" (on by default): after you die and respawn, the zombies inside the building your new character spawns in are removed, so you don't end up locked in a barricaded house with them. The game already does this for your first character only. Applies even to characters excluded by "Characters affected".
+- Debug mode only: right-clicking near a window or door shows "ALCTDC: Remove invisible barricades", which removes any invisible barricade left there by an earlier version.
+
+Changed
+- Barricade planks are now set with two options only, "Planks per side: minimum" and "Planks per side: maximum". Set both to the same value for a fixed number of planks. "Random amount of planks" and "Planks per side" were removed.
+- The changelog now uses the Mod Update Alert System format.
+
+Fixed
+- With "Window barricade side" set to "Exterior side only", removing the planks from a window left an invisible, untouchable barricade on the interior side, which stopped both you and zombies from climbing through. The mod no longer leaves empty barricades behind.
+- A barricaded side that rolled 0 planks also left an invisible barricade. It now simply gets no barricade.
+- Existing saves: removing a plank from a window or door now also clears any invisible barricade next to it.
+[ ------ ]

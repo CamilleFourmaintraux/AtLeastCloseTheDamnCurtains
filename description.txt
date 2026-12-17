@@ -1,0 +1,66 @@
+When you start a game, your character is in a house surrounded by zombies... and the curtains are wide open.
+
+[b]At Least Close The Damn Curtains[/b] automatically closes the curtains in the house where you spawn, because surviving the apocalypse starts with remembering to close the curtains.
+
+[h2]What does the mod do?[/h2]
+
+By default, the mod only closes the curtains and adds sheets to windows and doors without curtains.
+
+Additional options allow you to make your character a little more prepared for the apocalypse, including:
+[list]
+[*]Barricading the house.
+[*]Spawning with useful starting supplies.
+[/list]
+
+Because seriously, who leaves all the curtains open when there are zombies everywhere outside?
+
+---
+
+[h2]Compatibility[/h2]
+
+[b]Spawn Selector (3772052709):[/b] The mod [b]is compatible[/b] with Spawn Selector. The spawn location you choose will have its curtains closed and will be barricaded if you enable that option in the sandbox settings.
+
+You can even spawn in a large building, and it should work most of the time. However, very large buildings might not work properly. In the screenshot, I spawned in a tall building, and as you can see, all the windows are barricaded.
+
+By default, the mod only barricades the first floor, but you can enable a sandbox setting to remove this restriction.
+
+You can also spawn outside. In that case, the mod will apply to the first building you enter.
+
+[b]Immersive Barricade Spawn (3031475005):[/b] Obviously [b]not compatible[/b] since it does essentially the same thing. I didn't even try using both mods together, but I probably should just to see what would happen.
+
+Immersive Barricade Spawn still works, but it throws some errors in the latest version (unless it has been fixed by the time you're reading this?).
+
+Immersive Barricade Spawn is the mod that inspired me to start making Project Zomboid mods. It has some interesting features that this mod does not implement, such as the diary, planks and nails on the floor, B41 support, and the barricaded trait.
+
+I do [b]not[/b] plan to implement these features, so I strongly recommend checking out both mods and seeing which one you prefer.
+
+[h2]Language Support[/h2]
+
+If you want me to add support for a specific language, please check the dedicated discussion.
+
+[h2]Multiplayer[/h2]
+
+[b]Multiplayer has not been tested.[/b]
+
+The mod was made with singleplayer in mind and is mainly intended for singleplayer.
+
+---
+
+[h2]About the Screenshots[/h2]
+
+I just realized that I forgot to remove some of the other mods I had installed before taking the screenshots. So, to avoid any confusion, I'll explain which parts come from this mod and which come from other mods.
+
+[list]
+[*][b]Extra inventory tab:[/b] From OCD Inventory (3773985930), not this mod.
+[*][b]Closed curtains and barricades:[/b] From this mod.
+[list]
+[*]Automatically closing the curtains is the main feature of this mod.
+[*]Adding barricades is an optional feature and is disabled by default.
+[/list]
+[*][b]Hammer, nails, planks, weapons, and food supplies:[/b] From this mod, but not activated by default. These are all optional features.
+[/list]
+
+---
+
+Workshop ID: 3787420296
+Mod ID: AtLeastCloseTheDamnCurtains

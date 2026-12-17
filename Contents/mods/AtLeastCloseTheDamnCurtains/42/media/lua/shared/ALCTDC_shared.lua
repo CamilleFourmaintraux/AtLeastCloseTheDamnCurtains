@@ -36,17 +36,75 @@ ALCTDC.FOODAMT_NONE = 1
 ALCTDC.DEFAULT_PLANK_MIN = 2
 ALCTDC.DEFAULT_PLANK_MAX = 3
 
+-- Which characters the mod applies to (1-based, matches sandbox-options order).
+ALCTDC.CHARS_ALL            = 1
+ALCTDC.CHARS_FIRST_ONLY     = 2
+ALCTDC.CHARS_FIRST_TWO      = 3
+ALCTDC.CHARS_ALL_BUT_FIRST  = 4
+
+function ALCTDC.isEnabledForCharacter(mode, index)
+    if mode == ALCTDC.CHARS_FIRST_ONLY then return index == 1 end
+    if mode == ALCTDC.CHARS_FIRST_TWO then return index <= 2 end
+    if mode == ALCTDC.CHARS_ALL_BUT_FIRST then return index >= 2 end
+    return true
+end
+
+-- An IsoBarricade with no planks still blocks climbing but can't be removed by the player.
+local function isEmptyBarricade(b)
+    return b and b.getNumPlanks and b:getNumPlanks() == 0
+        and not (b.isMetal and b:isMetal()) and not (b.isMetalBar and b:isMetalBar())
+end
+
+local function removeFromSquare(sq, obj)
+    if not pcall(function() sq:transmitRemoveItemFromSquare(obj) end) then
+        pcall(function() sq:RemoveTileObject(obj) end)
+    end
+end
+
+-- Remove empty barricades on either side of a window/door. Returns the count removed.
+function ALCTDC.removeEmptyBarricades(obj)
+    local removed = 0
+    for _, getter in ipairs({ "getBarricadeOnSameSquare", "getBarricadeOnOppositeSquare" }) do
+        local b = obj and obj[getter] and obj[getter](obj) or nil
+        if isEmptyBarricade(b) and b:getSquare() then
+            removeFromSquare(b:getSquare(), b)
+            removed = removed + 1
+        end
+    end
+    return removed
+end
+
+-- Remove empty barricades on every square within `radius` of `sq`. Returns the count removed.
+function ALCTDC.removeEmptyBarricadesAround(sq, radius)
+    if not sq then return 0 end
+    local cell = getCell()
+    local removed = 0
+    for dx = -radius, radius do
+        for dy = -radius, radius do
+            local s = cell and cell:getGridSquare(sq:getX() + dx, sq:getY() + dy, sq:getZ())
+            local objects = s and s:getObjects()
+            if objects then
+                for i = objects:size() - 1, 0, -1 do
+                    local o = objects:get(i)
+                    if instanceof(o, "IsoBarricade") and isEmptyBarricade(o) then
+                        removeFromSquare(s, o)
+                        removed = removed + 1
+                    end
+                end
+            end
+        end
+    end
+    return removed
+end
+
 function ALCTDC.getConfig()
     local sv = SandboxVars.ALCTDC or {}
 
-    -- --- Validate the random-plank range -------------------------------------
-    -- If max < min, the range is invalid. Per design decision: fall back to the
-    -- defaults AND warn in the console (no crash, no silent "fixing" that hides
-    -- the mistake from the player).
+    -- Invalid range (max < min): fall back to defaults and warn, never crash.
     local pMin = sv.PlanksMinRandomAmount or ALCTDC.DEFAULT_PLANK_MIN
     local pMax = sv.PlanksMaxRandomAmount or ALCTDC.DEFAULT_PLANK_MAX
     if pMax < pMin then
-        ALCTDC.warn("Random plank range is invalid (min=" .. tostring(pMin)
+        ALCTDC.warn("Barricade plank range is invalid (min=" .. tostring(pMin)
             .. " > max=" .. tostring(pMax) .. "). Falling back to defaults ("
             .. ALCTDC.DEFAULT_PLANK_MIN .. "-" .. ALCTDC.DEFAULT_PLANK_MAX
             .. "). Please fix your sandbox settings.")
@@ -55,6 +113,8 @@ function ALCTDC.getConfig()
     end
 
     return {
+        enabledFor           = sv.EnabledForCharacters or ALCTDC.CHARS_ALL,
+        removeZombiesOnRespawn = (sv.RemoveZombiesOnRespawn ~= false),
         closeCurtains        = (sv.CloseCurtains ~= false),
         addSheets            = (sv.AddSheets ~= false),
 
@@ -64,10 +124,8 @@ function ALCTDC.getConfig()
         windowBarricadeMode  = sv.WindowBarricadeMode or ALCTDC.WINMODE_NONE,
         barricadeDoors       = (sv.BarricadeDoors == true),
 
-        barricadePlanks      = sv.BarricadePlanks or 2,
-        randomBarricade      = (sv.RandomAmountOfBarricade ~= false),
-        planksMinRandom      = pMin,
-        planksMaxRandom      = pMax,
+        planksMin            = pMin,
+        planksMax            = pMax,
 
         -- Barricades only on the ground floor (Z=0) unless disabled. Curtains
         -- and sheets are unaffected and still applied on every floor.

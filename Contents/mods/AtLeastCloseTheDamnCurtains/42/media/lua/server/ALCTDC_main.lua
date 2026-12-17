@@ -88,20 +88,11 @@ end
 
 -- How many planks to place on one side, given the config.
 local function planksForSide(cfg)
-    if cfg.randomBarricade then
-        -- Random count in [min, max] inclusive.
-        local span = cfg.planksMaxRandom - cfg.planksMinRandom
-        return cfg.planksMinRandom + ZombRand(span + 1)
-    end
-    local n = cfg.barricadePlanks or 2
-    if n < 1 then n = 1 end
-    if n > 4 then n = 4 end
-    return n
+    return cfg.planksMin + ZombRand(cfg.planksMax - cfg.planksMin + 1)
 end
 
-local function fillBarricade(barricade, player, cfg)
+local function fillBarricade(barricade, player, n)
     if not barricade then return false end
-    local n = planksForSide(cfg)
     for _ = 1, n do
         local plank = instanceItem("Base.Plank")
         if plank then barricade:addPlank(player, plank) end
@@ -113,15 +104,19 @@ local function fillBarricade(barricade, player, cfg)
 end
 
 local function barricadeInterior(obj, player, cfg)
+    local n = planksForSide(cfg)
+    if n <= 0 then return false end
     local barricade = IsoBarricade.AddBarricadeToObject(obj, player)
-    return fillBarricade(barricade, player, cfg)
+    return fillBarricade(barricade, player, n)
 end
 
 local function barricadeExterior(obj, player, cfg)
+    local n = planksForSide(cfg)
+    if n <= 0 then return false end
     IsoBarricade.AddBarricadeToObject(obj, true)
     IsoBarricade.AddBarricadeToObject(obj, false)
     local barricade = IsoBarricade.GetBarricadeOppositeCharacter(obj, player)
-    return fillBarricade(barricade, player, cfg)
+    return fillBarricade(barricade, player, n)
 end
 
 function ALCTDC.barricadeWindow(window, player, cfg)
@@ -139,6 +134,7 @@ function ALCTDC.barricadeWindow(window, player, cfg)
         did = barricadeInterior(window, player, cfg) or did
         did = barricadeExterior(window, player, cfg) or did
     end
+    ALCTDC.removeEmptyBarricades(window)
     return did
 end
 
@@ -147,7 +143,9 @@ function ALCTDC.barricadeDoor(door, player, cfg)
     if not door then return false end
     if door.isBarricaded and door:isBarricaded() then return false end
     if door.isBarricadeAllowed and not door:isBarricadeAllowed() then return false end
-    return barricadeInterior(door, player, cfg)
+    local did = barricadeInterior(door, player, cfg)
+    ALCTDC.removeEmptyBarricades(door)
+    return did
 end
 
 -- ============================ PER-OBJECT WORK ==============================
@@ -658,19 +656,76 @@ end
 -- Drive the "wait for the building to stream in" loop from OnPlayerUpdate, the
 -- same event the compatibility patch uses. Runs once per character.
 
+-- Per-save character counter (survives death), keyed per player slot.
+local function registerCharacter(player)
+    local key = "sp" .. tostring(player:getPlayerNum())
+    if isClient() or isServer() then
+        local u = player:getUsername()
+        if u and u ~= "" then key = u end
+    end
+    local data = ModData.getOrCreate("ALCTDC_Characters")
+    data[key] = (data[key] or 0) + 1
+    return data[key]
+end
+
+-- Vanilla only clears zombies around the FIRST spawn of a save.
+ALCTDC.ZOMBIE_CLEAR_MAX_HOURS = 1
+
+function ALCTDC.removeZombiesInBuilding(buildingDef)
+    local list = getCell():getZombieList()
+    local inside = {}
+    for i = 0, list:size() - 1 do
+        local z = list:get(i)
+        local sq = z and z:getCurrentSquare()
+        local b = sq and sq:getBuilding()
+        if b and b:getDef() == buildingDef then table.insert(inside, z) end
+    end
+    for _, z in ipairs(inside) do
+        z:removeFromWorld()
+        z:removeFromSquare()
+    end
+    return #inside
+end
+
 function ALCTDC.tick(player)
     if not player then return end
 
     local md = player:getModData()
+    -- Counted once per character; characters from before 1.10.1 are counted on first load.
+    if md.ALCTDC_charIndex == nil then
+        md.ALCTDC_charIndex = registerCharacter(player)
+        if not md.ALCTDC_done then
+            local cfg = ALCTDC.getConfig()
+            md.ALCTDC_skipSetup = not ALCTDC.isEnabledForCharacter(cfg.enabledFor, md.ALCTDC_charIndex)
+            local clearZombies = cfg.removeZombiesOnRespawn and md.ALCTDC_charIndex >= 2
+            if md.ALCTDC_skipSetup and not clearZombies then
+                md.ALCTDC_done = true
+                ALCTDC.log("Character #" .. md.ALCTDC_charIndex .. " excluded by sandbox setting; skipping.")
+            end
+        end
+    end
     if md.ALCTDC_done then return end
 
     -- Wait until the player is inside a building AND it has fully streamed in.
     if not ALCTDC.isBuildingStreamedIn(player) then return end
 
-    ALCTDC.applyToStartingHouse(player)
+    local cfg = ALCTDC.getConfig()
+    local buildingDef = player:getCurrentBuildingDef()
+    -- Only right after a respawn, so walking into a house later can't clear it.
+    if cfg.removeZombiesOnRespawn and md.ALCTDC_charIndex >= 2 and buildingDef
+       and player:getHoursSurvived() < ALCTDC.ZOMBIE_CLEAR_MAX_HOURS then
+        local n = ALCTDC.removeZombiesInBuilding(buildingDef)
+        ALCTDC.log("Removed " .. n .. " zombie(s) from the respawn building.")
+    end
+
+    if md.ALCTDC_skipSetup then
+        ALCTDC.log("Character #" .. md.ALCTDC_charIndex .. " excluded by sandbox setting; skipping setup.")
+    else
+        ALCTDC.applyToStartingHouse(player)
+        ALCTDC.log("Starting-house setup done.")
+    end
     md.ALCTDC_done = true
     ALCTDC.streamState[player:getPlayerNum()] = nil
-    ALCTDC.log("Starting-house setup done.")
 end
 
 Events.OnPlayerUpdate.Add(ALCTDC.tick)
