@@ -53,8 +53,16 @@ function ALCTDC.isEnabledForCharacter(mode, index)
 end
 
 -- An IsoBarricade with no planks still blocks climbing but can't be removed by the player.
+-- Barricade The Door (Workshop 3807705597) blocks a door with a chair: an
+-- invisible IsoBarricade with no planks, marked in its mod data. It is
+-- meant to be there, so it is never treated as a stray one.
+local function isOtherModBarricade(b)
+    local md = b.hasModData and b:hasModData() and b:getModData() or nil
+    return md ~= nil and md.chairBarricadeNative == true
+end
+
 local function isEmptyBarricade(b)
-    return b and b.getNumPlanks and b:getNumPlanks() == 0
+    return b and b.getNumPlanks and b:getNumPlanks() == 0 and not isOtherModBarricade(b)
         and not (b.isMetal and b:isMetal()) and not (b.isMetalBar and b:isMetalBar())
 end
 

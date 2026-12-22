@@ -59,12 +59,13 @@ local function planksForSide(cfg)
     return cfg.planksMin + ZombRand(cfg.planksMax - cfg.planksMin + 1)
 end
 
-local function fillBarricade(barricade, player, n)
+local function fillBarricade(barricade, player, n, opening)
     if not barricade then return false end
     for _ = 1, n do
         local plank = instanceItem("Base.Plank")
         if plank then barricade:addPlank(player, plank) end
     end
+    ALCTDC.fitBarricadeBeforeSend(barricade, opening)
     if barricade.transmitCompleteItemToClients then
         barricade:transmitCompleteItemToClients()
     end
@@ -109,7 +110,7 @@ local function barricadeSide(obj, player, cfg, outside)
     else
         barricade = IsoBarricade.AddBarricadeToObject(obj, player)
     end
-    return fillBarricade(barricade, player, n)
+    return fillBarricade(barricade, player, n, obj)
 end
 
 local function barricadeInterior(obj, player, cfg) return barricadeSide(obj, player, cfg, false) end
@@ -131,6 +132,7 @@ function ALCTDC.barricadeWindow(window, player, cfg)
         did = barricadeExterior(window, player, cfg) or did
     end
     ALCTDC.removeEmptyBarricades(window)
+    if did then ALCTDC.fitBarricadeAfter(window) end
     return did
 end
 
@@ -151,6 +153,7 @@ function ALCTDC.barricadeDoor(door, player, cfg)
     end
     local did = barricadeInterior(door, player, cfg)
     ALCTDC.removeEmptyBarricades(door)
+    if did then ALCTDC.fitBarricadeAfter(door) end
     return did
 end
 
@@ -166,6 +169,28 @@ function ALCTDC.fitSheet(window)
     if FT and FT.reskinWindowSheets then
         local ok, err = pcall(FT.reskinWindowSheets, window)
         if not ok then ALCTDC.warn("Fitted Sheets re-skin failed: " .. tostring(err)) end
+    end
+end
+
+-- Fitted Barricades (Workshop 3795414660) redraws barricades with sprites
+-- sized to the opening. Its own build recipe also puts a near-side barricade
+-- right after its window/door in the square's object list (render order),
+-- before sending it; we do the same. Clients pick the barricade up when it
+-- arrives; in singleplayer its client file only finds barricades by itself
+-- for windows, so we hand it ours (doors included). No-op without the mod.
+function ALCTDC.fitBarricadeBeforeSend(barricade, opening)
+    local FB = FittedBarricades
+    if not (FB and FB.orderLayers and FB.layers and opening) then return end
+    local ok, err = pcall(function()
+        FB.orderLayers(barricade:getSquare(), opening, FB.layers(barricade:getSquare(), barricade:getDir()))
+    end)
+    if not ok then ALCTDC.warn("Fitted Barricades ordering failed: " .. tostring(err)) end
+end
+
+function ALCTDC.fitBarricadeAfter(opening)
+    local FB = FittedBarricades
+    if FB and FB.trackOpening and not isServer() then
+        pcall(FB.trackOpening, opening)
     end
 end
 
