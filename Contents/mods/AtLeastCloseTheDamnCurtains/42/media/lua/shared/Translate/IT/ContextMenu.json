@@ -1,4 +1,5 @@
 {
-  "ContextMenu_ALCTDC_RunHere": "ALCTDC - chiudi le tende (+ barricate, ecc.)",
-  "ContextMenu_ALCTDC_CheckBarricades": "ALCTDC: Rimuovi barricate invisibili"
+  "ContextMenu_ALCTDC_Debug": "[ALCTDC] Debug",
+  "ContextMenu_ALCTDC_RunHere": "Chiudi le tende (+ barricate, ecc.)",
+  "ContextMenu_ALCTDC_CheckBarricades": "Rimuovi barricate invisibili"
 }

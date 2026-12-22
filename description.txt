@@ -1,12 +1,18 @@
+[h1]>>> NOW WORKS IN MULTIPLAYER! <<<[/h1]
+[b]The most requested feature in the comments is finally here: the main mod now works in singleplayer AND on multiplayer servers. Your existing singleplayer saves keep working.[/b]
+
+[h1]At Least Close The Damn Curtains[/h1]
+
 When you start a game, your character is in a house surrounded by zombies... and the curtains are wide open.
 
 [b]At Least Close The Damn Curtains[/b] automatically closes the curtains in the house where you spawn, because surviving the apocalypse starts with remembering to close the curtains.
 
-[h2]What does the mod do?[/h2]
+[h1]What does the mod do?[/h1]
 
 By default, the mod only closes the curtains and adds sheets to windows and doors without curtains.
 
 Additional options allow you to make your character a little more prepared for the apocalypse, including:
+
 [list]
 [*]Barricading the house.
 [*]Spawning with useful starting supplies.
@@ -14,11 +20,31 @@ Additional options allow you to make your character a little more prepared for t
 
 Because seriously, who leaves all the curtains open when there are zombies everywhere outside?
 
----
+[h1]New: TV & Radio Options[/h1]
 
-[h2]Compatibility[/h2]
+You can now control the [b]TVs and radios[/b] in your spawn location!
 
-[b]Spawn Selector (3772052709):[/b] The mod [b]is compatible[/b] with Spawn Selector. The spawn location you choose will have its curtains closed and will be barricaded if you enable that option in the sandbox settings.
+For both TVs and radios, you can configure:
+
+[list]
+[*][b]Whether they are on or off[/b] at spawn.
+[*][b]Which channel[/b] they are set to.
+[*][b]Their volume[/b], from mute to the highest level.
+[/list]
+
+The channel and volume settings apply [i]regardless of whether the device is turned on or off[/i].
+
+[b]TV channels:[/b] Unchanged, Triple-N, WBLN News, Life and Living TV, TURBO, PawsTV, KPATV, Music Video, National Sports, Brannan Movie, GBC.
+
+[b]Radio channels:[/b] Unchanged, Hitz FM, Civilian Radio, LBMW, Upper South, NNR, KnoxTalk, Unknown Frequency.
+
+By default, [b]both TVs and radios are turned off[/b], so you don't spawn with a TV or radio blasting sound and attracting every zombie nearby.
+
+The default channel is [b]Unchanged[/b], meaning the game decides which channel is selected, and the default volume is [b]Lowest[/b].
+
+[h1]Compatibility[/h1]
+
+[b]Spawn Selector (3772052709):[/b] The mod is compatible with Spawn Selector, in singleplayer and multiplayer. The spawn location you choose will have its curtains closed and will be barricaded if you enable that option in the sandbox settings.
 
 You can even spawn in a large building, and it should work most of the time. However, very large buildings might not work properly. In the screenshot, I spawned in a tall building, and as you can see, all the windows are barricaded.
 
@@ -26,41 +52,59 @@ By default, the mod only barricades the first floor, but you can enable a sandbo
 
 You can also spawn outside. In that case, the mod will apply to the first building you enter.
 
-[b]Immersive Barricade Spawn (3031475005):[/b] Obviously [b]not compatible[/b] since it does essentially the same thing. I didn't even try using both mods together, but I probably should just to see what would happen.
+[b]Fitted Sheets (3794207681):[/b] The sheets the mod hangs on big windows get the fitted look.
+
+[b]Fitted Barricades (3795414660):[/b] The barricades the mod puts up get the fitted look, doors included.
+
+[b]Barricade The Door (3807705597):[/b] Its chair barricades are left alone.
+
+Also tested without issues alongside Keep Them Out (3811308208), Barricades Rebuilt (3795855624) and Fence Sheets (3785740658).
+
+[b]Immersive Barricade Spawn (3031475005):[/b] Obviously not compatible, since it does essentially the same thing. I didn't even try using both mods together, but I probably should, just to see what would happen.
 
 Immersive Barricade Spawn still works, but it throws some errors in the latest version (unless it has been fixed by the time you're reading this?).
 
 Immersive Barricade Spawn is the mod that inspired me to start making Project Zomboid mods. It has some interesting features that this mod does not implement, such as the diary, planks and nails on the floor, B41 support, and the barricaded trait.
 
-I do [b]not[/b] plan to implement these features, so I strongly recommend checking out both mods and seeing which one you prefer.
+I do not plan to implement these features, so I strongly recommend checking out both mods and seeing which one you prefer.
 
-[h2]Language Support[/h2]
+[h1]Language Support[/h1]
 
 If you want me to add support for a specific language, please check the dedicated discussion.
 
-[h2]Multiplayer[/h2]
+[h1]Multiplayer[/h1]
 
-[b]Multiplayer has not been tested.[/b]
+[b]The mod now works in multiplayer.[/b] Tested on a dedicated server with two players.
 
-The mod was made with singleplayer in mind and is mainly intended for singleplayer.
+[list]
+[*]Each player's starting house is set up when they spawn, and every player sees the closed curtains, sheets and barricades.
+[*]Starting supplies go straight to your inventory, and you get them only once per character.
+[*]When you respawn after dying, the mod runs again in your new house (see the "Characters affected" option).
+[/list]
 
----
+[b]Admin menu:[/b] admins (or anyone in debug mode in singleplayer) get a right-click "[ALCTDC] Debug" menu on buildings:
+[list]
+[*][b]Close the curtains (+ barricade and stuff):[/b] runs the mod on the clicked building, without handing out supplies.
+[*][b]Remove invisible barricades:[/b] cleans up invisible barricades left around a window or door by older versions.
+[/list]
 
-[h2]About the Screenshots[/h2]
+[b]What about the Experimental Multiplayer sub-mod?[/b] It is now the same as the main mod. If your server already uses it, it keeps working, and you can switch to the main mod at any time without losing anything. I will use it to try new features before they reach the main mod. Enable one or the other, not both.
+
+[h1]About the Screenshots[/h1]
 
 I just realized that I forgot to remove some of the other mods I had installed before taking the screenshots. So, to avoid any confusion, I'll explain which parts come from this mod and which come from other mods.
 
-[list]
-[*][b]Extra inventory tab:[/b] From OCD Inventory (3773985930), not this mod.
-[*][b]Closed curtains and barricades:[/b] From this mod.
-[list]
-[*]Automatically closing the curtains is the main feature of this mod.
-[*]Adding barricades is an optional feature and is disabled by default.
-[/list]
-[*][b]Hammer, nails, planks, weapons, and food supplies:[/b] From this mod, but not activated by default. These are all optional features.
-[/list]
+[b]Extra inventory tab:[/b] From OCD Inventory (3773985930), not this mod.
 
----
+[b]Closed curtains and barricades:[/b] From this mod.
 
-Workshop ID: 3787420296
-Mod ID: AtLeastCloseTheDamnCurtains
+Automatically closing the curtains is the main feature of this mod.
+
+Adding barricades is an optional feature and is disabled by default.
+
+[b]Hammer, nails, planks, weapons, and food supplies:[/b] From this mod, but not activated by default. These are all optional features.
+
+[h1]Workshop ID[/h1]
+
+[b]Workshop ID:[/b] 3787420296
+[b]Mod ID:[/b] AtLeastCloseTheDamnCurtains

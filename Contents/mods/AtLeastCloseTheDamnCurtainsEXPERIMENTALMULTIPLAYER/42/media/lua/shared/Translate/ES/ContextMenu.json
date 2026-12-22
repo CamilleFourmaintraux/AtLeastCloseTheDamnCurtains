@@ -1,4 +1,5 @@
 {
-  "ContextMenu_ALCTDC_RunHere": "ALCTDC - cerrar las cortinas (+ barricadas, etc.)",
-  "ContextMenu_ALCTDC_CheckBarricades": "ALCTDC: Quitar barricadas invisibles"
+  "ContextMenu_ALCTDC_Debug": "[ALCTDC] Depuración",
+  "ContextMenu_ALCTDC_RunHere": "Cerrar las cortinas (+ barricadas, etc.)",
+  "ContextMenu_ALCTDC_CheckBarricades": "Quitar barricadas invisibles"
 }

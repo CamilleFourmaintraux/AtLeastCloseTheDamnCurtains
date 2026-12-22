@@ -163,3 +163,24 @@ Fixed
 - A barricaded side that rolled 0 planks also left an invisible barricade. It now simply gets no barricade.
 - Existing saves: removing a plank from a window or door now also clears any invisible barricade next to it.
 [ ------ ]
+
+[ 12/22/26 v1.11.0 ]
+Added
+- Multiplayer support, in the main mod. The client waits until your spawn building has loaded, then the server closes the curtains, hangs the sheets, barricades, turns on the light, hands out the supplies and removes zombies on respawn, and every player sees it. TVs and radios are set by your own game, which is the only way the game shares their state with other players. Singleplayer works as before, and existing saves keep working: characters already set up are not set up again.
+- Admin menu "[ALCTDC] Debug" (admins in multiplayer, debug mode in singleplayer), shown only on or inside a building: "Close the curtains (+ barricade and stuff)" runs the mod on the clicked building, without supplies, and "Remove invisible barricades" cleans the area around the clicked window or door.
+- Fitted Sheets compatibility: the sheets the mod hangs on big windows now get the fitted look.
+- Fitted Barricades compatibility: the barricades the mod puts up now get the fitted look, doors included.
+- Barricade The Door compatibility: its chair barricades are never removed by "Remove invisible barricades".
+- Spawn Selector: the mod waits until you have picked your spawn and been moved there, also in multiplayer.
+
+Changed
+- "At Least Close The Damn Curtains - Experimental Multiplayer" is now the same as the main mod. Servers using it keep working and can switch to the main mod without losing anything. It will be used to try new features before they reach the main mod. Enable one or the other, not both.
+- Quieter console: one line per house set up instead of one per item.
+
+Fixed
+- Doors (and some windows) leading to a covered porch or under an overhang never got sheets or barricades, because the game does not count them as exterior. They are now handled like any other door to the outside.
+- Glass doors sometimes got their sheet on the outside. Sheets now always go on the inside.
+- An open exterior door got planks floating where the closed door should be, and could then be neither closed nor freed. The door is now closed first, and left alone if it can't be closed.
+- With exterior barricades, an existing curtain could disappear from the window in multiplayer.
+- The admin menu entry was shown to every player in multiplayer.
+[ ------ ]

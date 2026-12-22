@@ -152,10 +152,7 @@ Added
 - New option "Characters affected": apply the mod to every character, the first character only, the first two characters only, or every character except the first. A new character is created each time you respawn after dying in the same save.
 - New option "Remove zombies from your house on respawn" (on by default): after you die and respawn, the zombies inside the building your new character spawns in are removed, so you don't end up locked in a barricaded house with them. The game already does this for your first character only. Applies even to characters excluded by "Characters affected".
 - Debug mode only: right-clicking near a window or door shows "ALCTDC: Remove invisible barricades", which removes any invisible barricade left there by an earlier version.
-- New "At Least Close The Damn Curtains - Experimental Multiplayer" sub-mod: the same mod with experimental multiplayer support. Enable either the main mod or this one, not both.
-- Experimental: multiplayer support. The mod is split into a client part, which waits until your spawn building has loaded, and a server part, which closes the curtains, barricades, sets the lights and TV/radio, hands out supplies and removes zombies on respawn. Singleplayer works exactly like the main mod.
-- Experimental: admins (or anyone in debug mode) get a right-click entry "ALCTDC - close the curtains (+ barricade and stuff)" that runs the mod on the building they're standing in, without handing out supplies. If they aren't in a building, it says so.
-- Experimental: "ALCTDC: Remove invisible barricades" is also available to admins in multiplayer, and the barricades are removed by the server so every player sees the fix.
+- New optional sub-mod "At Least Close The Damn Curtains - Experimental Multiplayer": the same mod with experimental multiplayer support, shipped in this same Workshop item. Enable either the main mod or the Experimental one, not both.
 
 Changed
 - Barricade planks are now set with two options only, "Planks per side: minimum" and "Planks per side: maximum". Set both to the same value for a fixed number of planks. "Random amount of planks" and "Planks per side" were removed.
@@ -165,4 +162,25 @@ Fixed
 - With "Window barricade side" set to "Exterior side only", removing the planks from a window left an invisible, untouchable barricade on the interior side, which stopped both you and zombies from climbing through. The mod no longer leaves empty barricades behind.
 - A barricaded side that rolled 0 planks also left an invisible barricade. It now simply gets no barricade.
 - Existing saves: removing a plank from a window or door now also clears any invisible barricade next to it.
+[ ------ ]
+
+[ 12/22/26 v1.11.0 ]
+Added
+- Multiplayer support, in the main mod. The client waits until your spawn building has loaded, then the server closes the curtains, hangs the sheets, barricades, turns on the light, hands out the supplies and removes zombies on respawn, and every player sees it. TVs and radios are set by your own game, which is the only way the game shares their state with other players. Singleplayer works as before, and existing saves keep working: characters already set up are not set up again.
+- Admin menu "[ALCTDC] Debug" (admins in multiplayer, debug mode in singleplayer), shown only on or inside a building: "Close the curtains (+ barricade and stuff)" runs the mod on the clicked building, without supplies, and "Remove invisible barricades" cleans the area around the clicked window or door.
+- Fitted Sheets compatibility: the sheets the mod hangs on big windows now get the fitted look.
+- Fitted Barricades compatibility: the barricades the mod puts up now get the fitted look, doors included.
+- Barricade The Door compatibility: its chair barricades are never removed by "Remove invisible barricades".
+- Spawn Selector: the mod waits until you have picked your spawn and been moved there, also in multiplayer.
+
+Changed
+- "At Least Close The Damn Curtains - Experimental Multiplayer" is now the same as the main mod. Servers using it keep working and can switch to the main mod without losing anything. It will be used to try new features before they reach the main mod. Enable one or the other, not both.
+- Quieter console: one line per house set up instead of one per item.
+
+Fixed
+- Doors (and some windows) leading to a covered porch or under an overhang never got sheets or barricades, because the game does not count them as exterior. They are now handled like any other door to the outside.
+- Glass doors sometimes got their sheet on the outside. Sheets now always go on the inside.
+- An open exterior door got planks floating where the closed door should be, and could then be neither closed nor freed. The door is now closed first, and left alone if it can't be closed.
+- With exterior barricades, an existing curtain could disappear from the window in multiplayer.
+- The admin menu entry was shown to every player in multiplayer.
 [ ------ ]
