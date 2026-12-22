@@ -79,6 +79,16 @@ function ALCTDC.barricadeDoor(door, player, cfg)
     if not door then return false end
     if door.isBarricaded and door:isBarricaded() then return false end
     if door.isBarricadeAllowed and not door:isBarricadeAllowed() then return false end
+    -- An open door would get planks floating where the closed door should be,
+    -- and could then be neither closed nor freed. Close it first (vanilla closes
+    -- doors server-side too); if it stays open, leave it unbarricaded.
+    if door.IsOpen and door:IsOpen() then
+        pcall(function() door:ToggleDoor(player) end)
+        if door:IsOpen() then
+            ALCTDC.log("Door left unbarricaded: it is open and could not be closed.")
+            return false
+        end
+    end
     local did = barricadeInterior(door, player, cfg)
     ALCTDC.removeEmptyBarricades(door)
     return did
@@ -103,7 +113,7 @@ function ALCTDC.processWindow(window, player, cfg)
         elseif cfg.addSheets and isExterior then
             -- Only ADD a sheet to an exterior window.
             if window.addSheet then
-                window:addSheet(player)
+                withSheet(player, function() window:addSheet(player) end)
                 local sheet = window.HasCurtains and window:HasCurtains() or nil
                 if sheet then ALCTDC.closeCurtainObject(sheet, player) end
                 did = true
@@ -162,8 +172,10 @@ function ALCTDC.processDoor(door, player, cfg)
                 if door.addSheet then
                     -- pcall guards against the rare door that rejects the inside
                     -- face; we then fall back to the one-arg version.
-                    local ok = pcall(function() door:addSheet(true, player) end)
-                    if not ok then door:addSheet(player) end
+                    withSheet(player, function()
+                        local ok = pcall(function() door:addSheet(true, player) end)
+                        if not ok then door:addSheet(player) end
+                    end)
                     if door.setCurtainOpen then
                         door:setCurtainOpen(false)
                         if door.transmitSetCurtainOpen then door:transmitSetCurtainOpen(false) end
@@ -183,6 +195,38 @@ function ALCTDC.processDoor(door, player, cfg)
     return did
 end
 
+-- ============================ INVENTORY SYNC ===============================
+-- On a dedicated server, items added to a player's inventory stay server-side
+-- until the next login unless the client is told. These helpers add the item
+-- AND send it, the same way vanilla server code does.
+
+local function giveItem(inv, item)
+    if not item then return nil end
+    inv:AddItem(item)
+    if isServer() then sendAddItemToContainer(inv, item) end
+    return item
+end
+
+local function syncHands(player)
+    if isServer() then sendEquip(player) end
+end
+
+-- Vanilla addSheet() takes a Sheet from the character's inventory. In
+-- singleplayer it silently skips when there is none, but on a server it tries
+-- to send the removal of a missing item and logs an error. So on a server we
+-- hand the player a sheet first and let addSheet() consume it (both changes
+-- are sent), and take it back if addSheet() did not use it.
+local function withSheet(player, fn)
+    if not isServer() then fn(); return end
+    local inv = player:getInventory()
+    local sheet = inv and giveItem(inv, instanceItem("Base.Sheet")) or nil
+    fn()
+    if sheet and inv:contains(sheet) then
+        inv:Remove(sheet)
+        sendRemoveItemFromContainer(inv, sheet)
+    end
+end
+
 -- ============================ STARTING SUPPLIES ============================
 
 function ALCTDC.giveSupplies(player, cfg)
@@ -198,11 +242,12 @@ function ALCTDC.giveSupplies(player, cfg)
                 local maxCond = hammer:getConditionMax()
                 hammer:setCondition(math.max(1, math.floor(maxCond * frac + 0.5)))
             end
-            inv:AddItem(hammer)
+            giveItem(inv, hammer)
             -- Equip in the primary hand so it's ready immediately.
             if player.setPrimaryHandItem then
                 player:setPrimaryHandItem(hammer)
                 if hammer.setEquipped then hammer:setEquipped(true) end
+                syncHands(player)
             end
             ALCTDC.log("Gave a hammer (equipped, durability preset " .. tostring(cfg.hammerDurability) .. ").")
         end
@@ -211,11 +256,7 @@ function ALCTDC.giveSupplies(player, cfg)
     -- Nails: random overrides the fixed amount; amount 0 = give none.
     local nails = cfg.nailsRandom and (ZombRand(9) + 1) or cfg.nailsAmount
     if nails and nails > 0 then
-        if inv.AddItems then
-            inv:AddItems("Base.Nails", nails)
-        else
-            for _ = 1, nails do inv:AddItem(instanceItem("Base.Nails")) end
-        end
+        for _ = 1, nails do giveItem(inv, instanceItem("Base.Nails")) end
         ALCTDC.log("Gave " .. nails .. " nails.")
     end
 
@@ -224,7 +265,7 @@ function ALCTDC.giveSupplies(player, cfg)
     if planks and planks > 0 then
         for _ = 1, planks do
             local plank = instanceItem("Base.Plank")
-            if plank then inv:AddItem(plank) end
+            giveItem(inv, plank)
         end
         ALCTDC.log("Gave " .. planks .. " planks.")
     end
@@ -264,14 +305,14 @@ function ALCTDC.giveSupplies(player, cfg)
                 local pick = ALCTDC.CANNED_FOODS[ZombRand(#ALCTDC.CANNED_FOODS) + 1]
                 local can = instanceItem(pick)
                 if can then
-                    if container then container:addItem(can) else inv:AddItem(can) end
+                    if container then container:AddItem(can) else giveItem(inv, can) end
                     given = given + 1
                 else
                     ALCTDC.warn("Unknown food item id '" .. tostring(pick) .. "' (skipped).")
                 end
             end
             if bag and container then
-                inv:AddItem(bag)
+                giveItem(inv, bag)
                 ALCTDC.log("Gave a plastic bag with " .. given .. " canned food item(s).")
             else
                 ALCTDC.log("Gave " .. given .. " canned food item(s) (no bag available).")
@@ -292,12 +333,11 @@ function ALCTDC.giveSupplies(player, cfg)
                     local maxCond = weapon:getConditionMax()
                     weapon:setCondition(math.max(1, math.floor(maxCond * frac + 0.5)))
                 end
-                inv:AddItem(weapon)
-
-                -- If it's the pistol, load it so it's ready to fire.
+                -- If it's the pistol, load it before it is sent to the client.
                 if cfg.weaponChoice == ALCTDC.WEAPON_PISTOL_INDEX then
                     ALCTDC.loadPistol(weapon)
                 end
+                giveItem(inv, weapon)
 
                 -- Equip it (two-handed weapons occupy both hands automatically).
                 if player.setPrimaryHandItem then
@@ -307,6 +347,7 @@ function ALCTDC.giveSupplies(player, cfg)
                        and player.setSecondaryHandItem then
                         player:setSecondaryHandItem(weapon)
                     end
+                    syncHands(player)
                 end
                 ALCTDC.log("Gave weapon: " .. wtype .. " (equipped).")
             else
@@ -318,17 +359,17 @@ function ALCTDC.giveSupplies(player, cfg)
     -- Small extras.
     if cfg.givePencil then
         local pencil = instanceItem("Base.Pencil")
-        if pencil then inv:AddItem(pencil); ALCTDC.log("Gave a pencil.")
+        if pencil then giveItem(inv, pencil); ALCTDC.log("Gave a pencil.")
         else ALCTDC.warn("Unknown item id 'Base.Pencil' (skipped).") end
     end
     if cfg.giveWatch then
         local watch = instanceItem("Base.WristWatch_Right_DigitalBlack")
-        if watch then inv:AddItem(watch); ALCTDC.log("Gave a watch.")
+        if watch then giveItem(inv, watch); ALCTDC.log("Gave a watch.")
         else ALCTDC.warn("Unknown item id 'Base.WristWatch_Right_DigitalBlack' (skipped).") end
     end
     if cfg.giveFlashlight then
         local torch = instanceItem("Base.HandTorch")
-        if torch then inv:AddItem(torch); ALCTDC.log("Gave a flashlight.")
+        if torch then giveItem(inv, torch); ALCTDC.log("Gave a flashlight.")
         else ALCTDC.warn("Unknown item id 'Base.HandTorch' (skipped).") end
     end
 end
@@ -410,74 +451,6 @@ function ALCTDC.turnOnLights(player, buildingDef)
         ALCTDC.log(any and "Turned on all light(s) in the building (fallback)."
                        or "No light switches found to turn on.")
     end
-end
-
--- ============================ TV / RADIO ===================================
-
--- Apply a preset channel + volume + on/off to one device (TV or radio).
-local function applyDevice(deviceData, isTV, cfg)
-    if not deviceData then return end
-    pcall(function()
-        local chanTable = isTV and ALCTDC.TV_CHANNELS or ALCTDC.RADIO_CHANNELS
-        local chanPreset = isTV and cfg.tvChannel or cfg.radioChannel
-        local volPreset  = isTV and cfg.tvVolume or cfg.radioVolume
-        local turnOn     = isTV and cfg.tvOn or cfg.radioOn
-
-        -- Channel: index 1 = Unchanged (leave as-is), else a channel value.
-        local chan = chanTable[chanPreset]
-        if type(chan) == "number" and deviceData.setChannel then
-            deviceData:setChannel(chan)
-        end
-
-        -- Volume: index 1 = Unchanged (leave as-is), else a float 0.0..1.0.
-        local vol = ALCTDC.DEVICE_VOLUMES[volPreset]
-        if vol ~= nil and deviceData.setDeviceVolume then
-            deviceData:setDeviceVolume(vol)
-        end
-
-        -- On/off.
-        if deviceData.setIsTurnedOn then
-            deviceData:setIsTurnedOn(turnOn == true)
-        end
-        -- Sync to clients.
-        if deviceData.transmitPresets then deviceData:transmitPresets() end
-    end)
-end
-
--- Scan the building for TV/radio objects and configure them.
-function ALCTDC.configureDevices(player, buildingDef, cfg)
-    if not buildingDef or not buildingDef.getRooms then return end
-    local rooms = buildingDef:getRooms()
-    local count = 0
-    for i = 0, rooms:size() - 1 do
-        local rdef = rooms:get(i)
-        local iroom = rdef and rdef:getIsoRoom()
-        if iroom then
-            local squares = iroom:getSquares()
-            if squares then
-                for s = 0, squares:size() - 1 do
-                    local sq = squares:get(s)
-                    if sq then
-                        local objects = sq:getObjects()
-                        for k = 0, objects:size() - 1 do
-                            local o = objects:get(k)
-                            -- A TV/radio object exposes getDeviceData().
-                            if o and o.getDeviceData then
-                                local dd = o:getDeviceData()
-                                if dd then
-                                    -- getIsTelevision() distinguishes TV vs radio.
-                                    local isTV = dd.getIsTelevision and dd:getIsTelevision()
-                                    applyDevice(dd, isTV == true, cfg)
-                                    count = count + 1
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-    ALCTDC.log("Configured " .. count .. " TV/radio device(s).")
 end
 
 -- ============================ MAIN APPLY ===================================
@@ -565,19 +538,77 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
 
     ALCTDC.log("Found " .. #windows .. " window(s) and " .. #doors .. " door(s).")
 
+    -- TEMPORARY diagnostics for the long-standing "south/east doors get nothing"
+    -- bug: list every door around the building, including the ones the normal
+    -- scan above did not pick, with the values that decide what happens to it.
+    if ALCTDC.DEBUG_DOORS and cell then
+        local listed = {}
+        local function sqInfo(q)
+            if not q then return "nil" end
+            local b = q:getBuilding()
+            return q:getX() .. "," .. q:getY() .. ",room=" .. tostring(q:getRoom() ~= nil)
+                .. ",mine=" .. tostring(b ~= nil and b:getDef() == myBuildingDef)
+        end
+        for i = 0, rooms:size() - 1 do
+            local isoRoom = rooms:get(i) and rooms:get(i):getIsoRoom()
+            local squares = isoRoom and isoRoom:getSquares()
+            for s2 = 0, (squares and squares:size() or 0) - 1 do
+                local sq = squares:get(s2)
+                for dx = -1, 1 do
+                    for dy = -1, 1 do
+                        local q = cell:getGridSquare(sq:getX() + dx, sq:getY() + dy, sq:getZ())
+                        local objs = q and q:getObjects()
+                        for k = 0, (objs and objs:size() or 0) - 1 do
+                            local o = objs:get(k)
+                            if instanceof(o, "IsoDoor") and not listed[o] then
+                                listed[o] = true
+                                pcall(function()
+                                local opp = o.getOppositeSquare and o:getOppositeSquare() or nil
+                                ALCTDC.log(string.format(
+                                    "DOOR z=%d north=%s scanned=%s belongs=%s exterior=%s open=%s barricaded=%s curtainOK=%s sq=[%s] opp=[%s] sprite=%s",
+                                    q:getZ(), tostring(o:isNorth()), tostring(seen[o] == true),
+                                    tostring(belongsToMyBuilding(o)), tostring(o:isExterior()),
+                                    tostring(o:IsOpen()), tostring(o:isBarricaded()),
+                                    tostring(o.canAddCurtain and o:canAddCurtain()),
+                                    sqInfo(o:getSquare()), sqInfo(opp),
+                                    tostring(o:getSprite() and o:getSprite():getName())))
+                                end)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
     local changed = 0
     for _, w in ipairs(windows) do
         if ALCTDC.processWindow(w, player, cfg) then changed = changed + 1 end
     end
     for _, d in ipairs(doors) do
-        if ALCTDC.processDoor(d, player, cfg) then changed = changed + 1 end
+        local did = ALCTDC.processDoor(d, player, cfg)
+        if did then changed = changed + 1 end
+        if ALCTDC.DEBUG_DOORS then
+            pcall(function()
+                ALCTDC.log(string.format("DOOR at %d,%d north=%s -> changed=%s barricaded=%s curtain=%s",
+                    d:getSquare():getX(), d:getSquare():getY(), tostring(d:isNorth()), tostring(did),
+                    tostring(d:isBarricaded()), tostring(d:HasCurtains() ~= nil)))
+            end)
+        end
     end
 
     if cfg.turnOnLight then
         ALCTDC.turnOnLights(player, buildingDef)
     end
 
-    ALCTDC.configureDevices(player, buildingDef, cfg)
+    -- TV/radio state only reaches other players when a CLIENT changes it
+    -- (DeviceData sends its packet from the client side only), so on a server
+    -- we ask the player's client to do it, as vanilla's radio action does.
+    if isServer() then
+        sendServerCommand(player, "ALCTDC", "configureDevices", {})
+    else
+        ALCTDC.configureDevices(player, buildingDef, cfg)
+    end
 
     if opts.giveSupplies then ALCTDC.giveSupplies(player, cfg) end
 

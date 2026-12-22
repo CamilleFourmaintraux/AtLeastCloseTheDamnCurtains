@@ -6,6 +6,9 @@
 
 ALCTDC = ALCTDC or {}
 
+-- TEMPORARY: per-door diagnostics in the server log (see applyToBuilding).
+ALCTDC.DEBUG_DOORS = true
+
 function ALCTDC.log(msg)
     print("[ALCTDC] " .. tostring(msg))
 end
@@ -97,13 +100,22 @@ function ALCTDC.removeEmptyBarricadesAround(sq, radius)
     return removed
 end
 
--- Admin/debug actions: debug mode, or a staff access level in multiplayer.
+-- Admin/debug actions. Multiplayer: only roles with the vanilla debug context
+-- menu capability (admin by default). In B42 a regular player's access level is
+-- a role name such as "user", not "none", so the old access-level test let
+-- everyone through. Singleplayer: debug mode or a staff access level, as before.
 function ALCTDC.canUseAdminAction(player)
     if not player then return false end
+    if isClient() or isServer() then
+        local ok, allowed = pcall(function()
+            local role = player:getRole()
+            return role ~= nil and role:hasCapability(Capability.UseDebugContextMenu)
+        end)
+        return ok and allowed == true
+    end
     if getDebug and getDebug() then return true end
     local ok, lvl = pcall(function() return player:getAccessLevel() end)
     if ok and lvl and lvl ~= "" and string.lower(tostring(lvl)) ~= "none" then return true end
-    if isClient() and isAdmin and isAdmin() then return true end
     return false
 end
 
@@ -265,6 +277,76 @@ ALCTDC.RADIO_CHANNELS = {
     101200,  -- KnoxTalk Radio
     107600,  -- Unknown Frequency
 }
+
+-- ============================ TV / RADIO ===================================
+
+-- Runs on the client in multiplayer (see applyToBuilding), directly in singleplayer.
+
+-- Apply a preset channel + volume + on/off to one device (TV or radio).
+local function applyDevice(deviceData, isTV, cfg)
+    if not deviceData then return end
+    pcall(function()
+        local chanTable = isTV and ALCTDC.TV_CHANNELS or ALCTDC.RADIO_CHANNELS
+        local chanPreset = isTV and cfg.tvChannel or cfg.radioChannel
+        local volPreset  = isTV and cfg.tvVolume or cfg.radioVolume
+        local turnOn     = isTV and cfg.tvOn or cfg.radioOn
+
+        -- Channel: index 1 = Unchanged (leave as-is), else a channel value.
+        local chan = chanTable[chanPreset]
+        if type(chan) == "number" and deviceData.setChannel then
+            deviceData:setChannel(chan)
+        end
+
+        -- Volume: index 1 = Unchanged (leave as-is), else a float 0.0..1.0.
+        local vol = ALCTDC.DEVICE_VOLUMES[volPreset]
+        if vol ~= nil and deviceData.setDeviceVolume then
+            deviceData:setDeviceVolume(vol)
+        end
+
+        -- On/off.
+        if deviceData.setIsTurnedOn then
+            deviceData:setIsTurnedOn(turnOn == true)
+        end
+        -- Sync to clients.
+        if deviceData.transmitPresets then deviceData:transmitPresets() end
+    end)
+end
+
+-- Scan the building for TV/radio objects and configure them.
+function ALCTDC.configureDevices(player, buildingDef, cfg)
+    if not buildingDef or not buildingDef.getRooms then return end
+    local rooms = buildingDef:getRooms()
+    local count = 0
+    for i = 0, rooms:size() - 1 do
+        local rdef = rooms:get(i)
+        local iroom = rdef and rdef:getIsoRoom()
+        if iroom then
+            local squares = iroom:getSquares()
+            if squares then
+                for s = 0, squares:size() - 1 do
+                    local sq = squares:get(s)
+                    if sq then
+                        local objects = sq:getObjects()
+                        for k = 0, objects:size() - 1 do
+                            local o = objects:get(k)
+                            -- A TV/radio object exposes getDeviceData().
+                            if o and o.getDeviceData then
+                                local dd = o:getDeviceData()
+                                if dd then
+                                    -- getIsTelevision() distinguishes TV vs radio.
+                                    local isTV = dd.getIsTelevision and dd:getIsTelevision()
+                                    applyDevice(dd, isTV == true, cfg)
+                                    count = count + 1
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    ALCTDC.log("Configured " .. count .. " TV/radio device(s).")
+end
 
 return ALCTDC
 

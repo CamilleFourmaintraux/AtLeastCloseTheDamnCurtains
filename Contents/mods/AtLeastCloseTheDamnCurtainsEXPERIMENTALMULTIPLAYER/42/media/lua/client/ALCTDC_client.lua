@@ -92,7 +92,11 @@ end
 -- Multiplayer: the server reports how many invisible barricades it removed.
 local function onServerCommand(module, command, args)
     if module ~= "ALCTDC" then return end
-    if command == "invisibleBarricadesResult" then
+    if command == "configureDevices" then
+        local player = getSpecificPlayer(0)
+        local buildingDef = player and player.getCurrentBuildingDef and player:getCurrentBuildingDef() or nil
+        if buildingDef then ALCTDC.configureDevices(player, buildingDef, ALCTDC.getConfig()) end
+    elseif command == "invisibleBarricadesResult" then
         local player = getSpecificPlayer(0)
         if player then showBarricadeResult(player, tonumber(args and args.removed) or 0) end
     end
