@@ -154,6 +154,21 @@ function ALCTDC.barricadeDoor(door, player, cfg)
     return did
 end
 
+-- ============================ MOD COMPATIBILITY ============================
+
+-- Fitted Sheets (Workshop 3794207681) swaps a vanilla sheet on a big window
+-- for its fitted sprite, but only for sheets hung by the player's add-sheet
+-- action or found when a building streams in. Ours are hung directly, so we
+-- ask it to swap them right away. It keeps the sheet's side and closed state,
+-- and syncs clients itself. No-op without the mod or on a small window.
+function ALCTDC.fitSheet(window)
+    local FT = FittedSheets
+    if FT and FT.reskinWindowSheets then
+        local ok, err = pcall(FT.reskinWindowSheets, window)
+        if not ok then ALCTDC.warn("Fitted Sheets re-skin failed: " .. tostring(err)) end
+    end
+end
+
 -- ============================ PER-OBJECT WORK ==============================
 
 -- True if a window/door separates the inside from the outside. Vanilla
@@ -188,6 +203,7 @@ function ALCTDC.processWindow(window, player, cfg)
                 withSheet(player, function() window:addSheet(player) end)
                 local sheet = window.HasCurtains and window:HasCurtains() or nil
                 if sheet then ALCTDC.closeCurtainObject(sheet, player) end
+                ALCTDC.fitSheet(window)
                 did = true
             end
         end
@@ -719,6 +735,8 @@ end
 
 -- ============================ CLIENT COMMANDS ==============================
 
+ALCTDC.MAX_START_RETRIES = 5
+
 local function applyStartingHouse(player)
     ALCTDC.ensureRegistered(player)
     local md = player:getModData()
@@ -740,6 +758,16 @@ local function applyStartingHouse(player)
             ALCTDC.log("Starting-house setup done.")
         end
     else
+        -- The client only asks once IT sees the player in a streamed-in
+        -- building, so the server not seeing one usually means the position
+        -- has not caught up yet (e.g. right after a spawn-selector teleport).
+        -- Ask the client to try again a few times before giving up.
+        md.ALCTDC_retries = (md.ALCTDC_retries or 0) + 1
+        if isServer() and md.ALCTDC_retries <= ALCTDC.MAX_START_RETRIES then
+            ALCTDC.log("Spawn: server does not see the player in a building yet; retry " .. md.ALCTDC_retries .. ".")
+            sendServerCommand(player, "ALCTDC", "retryStart", {})
+            return
+        end
         ALCTDC.log("Spawn: player not inside a building; nothing to do.")
     end
     md.ALCTDC_done = true

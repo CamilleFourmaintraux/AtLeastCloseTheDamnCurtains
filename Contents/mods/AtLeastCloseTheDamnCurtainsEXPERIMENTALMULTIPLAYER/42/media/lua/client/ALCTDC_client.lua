@@ -53,7 +53,25 @@ end
 -- ============================ AUTOMATIC SPAWN TRIGGER ======================
 
 -- Requests already sent this session, per player object (a respawn is a new object).
-local registerSent, applySent = {}, {}
+local registerSent, applySent, retryAt = {}, {}, {}
+
+ALCTDC.RETRY_DELAY_MS = 2000
+
+-- Spawn Selector (Workshop 3772052709) first parks a new character on a
+-- fixed staging square while its map is open, then teleports them. Never
+-- treat the staging spot as the starting house.
+function ALCTDC.waitingForSpawnSelector(player)
+    local SS = SpawnSelector
+    if not (SS and SS.STAGING_X and SS.STAGING_Y) then return false end
+    if player:getModData().SpawnSelectorComplete then return false end
+    return math.floor(player:getX()) == SS.STAGING_X and math.floor(player:getY()) == SS.STAGING_Y
+end
+
+-- The server did not see us in a building yet: allow one more request later.
+function ALCTDC.retryStart(player)
+    applySent[player] = nil
+    retryAt[player] = getTimestampMs() + ALCTDC.RETRY_DELAY_MS
+end
 
 function ALCTDC.tick(player)
     if not player then return end
@@ -65,6 +83,8 @@ function ALCTDC.tick(player)
     end
 
     if md.ALCTDC_done or applySent[player] then return end
+    if retryAt[player] and getTimestampMs() < retryAt[player] then return end
+    if ALCTDC.waitingForSpawnSelector(player) then return end
     if not ALCTDC.isBuildingStreamedIn(player) then return end
 
     applySent[player] = true
@@ -92,7 +112,10 @@ end
 -- Multiplayer: the server reports how many invisible barricades it removed.
 local function onServerCommand(module, command, args)
     if module ~= "ALCTDC" then return end
-    if command == "configureDevices" then
+    if command == "retryStart" then
+        local player = getSpecificPlayer(0)
+        if player then ALCTDC.retryStart(player) end
+    elseif command == "configureDevices" then
         local player = getSpecificPlayer(0)
         local sq = args and args.x and getCell():getGridSquare(args.x, args.y, args.z) or nil
         local b = sq and sq:getBuilding() or nil
