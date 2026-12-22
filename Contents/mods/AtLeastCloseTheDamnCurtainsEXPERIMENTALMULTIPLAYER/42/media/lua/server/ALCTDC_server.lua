@@ -71,21 +71,49 @@ local function fillBarricade(barricade, player, n)
     return true
 end
 
-local function barricadeInterior(obj, player, cfg)
+-- Which side of a window/door to barricade: true = its opposite square,
+-- false = its own square, nil = can't tell. Decided from the rooms (the inside
+-- has one, the outside doesn't), so it doesn't depend on where the player
+-- stands (the admin menu can target a house the player is not in).
+local function sideFlag(obj, outside)
+    local a = obj.getSquare and obj:getSquare() or nil
+    local b = obj.getOppositeSquare and obj:getOppositeSquare() or nil
+    if not a or not b then return nil end
+    local ra, rb = a:getRoom() ~= nil, b:getRoom() ~= nil
+    if ra == rb then return nil end
+    -- Inside = the side with a room.
+    local insideIsOpposite = rb
+    if outside then return not insideIsOpposite end
+    return insideIsOpposite
+end
+
+-- Only ONE barricade object is created, the one that gets planks. Creating
+-- both sides and deleting the empty one is not safe on a server: the empty
+-- one was never sent to clients, so deleting it (sent by object index) made
+-- clients delete another object on that square instead, e.g. a curtain.
+local function barricadeSide(obj, player, cfg, outside)
     local n = planksForSide(cfg)
     if n <= 0 then return false end
-    local barricade = IsoBarricade.AddBarricadeToObject(obj, player)
+    local flag = sideFlag(obj, outside)
+    local barricade
+    if flag ~= nil then
+        barricade = IsoBarricade.AddBarricadeToObject(obj, flag)
+    elseif outside then
+        -- Fallback: the side away from the player (who is normally inside).
+        local same = obj.getSquare and obj:getSquare() or nil
+        local px, py = player:getX(), player:getY()
+        local away
+        if obj:isNorth() then away = same and py < same:getY() or false
+        else away = same and px < same:getX() or false end
+        barricade = IsoBarricade.AddBarricadeToObject(obj, not away)
+    else
+        barricade = IsoBarricade.AddBarricadeToObject(obj, player)
+    end
     return fillBarricade(barricade, player, n)
 end
 
-local function barricadeExterior(obj, player, cfg)
-    local n = planksForSide(cfg)
-    if n <= 0 then return false end
-    IsoBarricade.AddBarricadeToObject(obj, true)
-    IsoBarricade.AddBarricadeToObject(obj, false)
-    local barricade = IsoBarricade.GetBarricadeOppositeCharacter(obj, player)
-    return fillBarricade(barricade, player, n)
-end
+local function barricadeInterior(obj, player, cfg) return barricadeSide(obj, player, cfg, false) end
+local function barricadeExterior(obj, player, cfg) return barricadeSide(obj, player, cfg, true) end
 
 function ALCTDC.barricadeWindow(window, player, cfg)
     if not window then return false end
