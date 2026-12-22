@@ -94,8 +94,11 @@ local function onServerCommand(module, command, args)
     if module ~= "ALCTDC" then return end
     if command == "configureDevices" then
         local player = getSpecificPlayer(0)
-        local buildingDef = player and player.getCurrentBuildingDef and player:getCurrentBuildingDef() or nil
-        if buildingDef then ALCTDC.configureDevices(player, buildingDef, ALCTDC.getConfig()) end
+        local sq = args and args.x and getCell():getGridSquare(args.x, args.y, args.z) or nil
+        local b = sq and sq:getBuilding() or nil
+        local buildingDef = b and b:getDef()
+            or (player and player.getCurrentBuildingDef and player:getCurrentBuildingDef()) or nil
+        if player and buildingDef then ALCTDC.configureDevices(player, buildingDef, ALCTDC.getConfig()) end
     elseif command == "invisibleBarricadesResult" then
         local player = getSpecificPlayer(0)
         if player then showBarricadeResult(player, tonumber(args and args.removed) or 0) end
@@ -106,13 +109,8 @@ Events.OnServerCommand.Add(onServerCommand)
 
 -- ============================ DEBUG / ADMIN CONTEXT MENU ===================
 
-local function onRunOnCurrentBuilding(player)
-    local buildingDef = player.getCurrentBuildingDef and player:getCurrentBuildingDef() or nil
-    if not buildingDef then
-        showMessage(player, getText("UI_ALCTDC_NotInBuilding"), 255, 100, 100)
-        return
-    end
-    ALCTDC.request(player, "applyCurrentBuilding")
+local function onRunOnBuilding(player, sq)
+    ALCTDC.request(player, "applyCurrentBuilding", { x = sq:getX(), y = sq:getY(), z = sq:getZ() })
 end
 
 local function hasOpeningOrBarricade(squares)
@@ -147,12 +145,12 @@ local function onCheckBarricades(player, squares)
     if removed ~= nil then showBarricadeResult(player, removed) end
 end
 
+-- Everything admin-only lives in one "[ALCTDC] Debug" submenu, shown only
+-- when at least one of its entries applies.
 local function onFillWorldObjectContextMenu(playerNum, context, worldobjects, test)
     if test then return end
     local player = getSpecificPlayer(playerNum)
     if not ALCTDC.canUseAdminAction(player) then return end
-
-    context:addOption(getText("ContextMenu_ALCTDC_RunHere"), player, onRunOnCurrentBuilding)
 
     local squares, seen = {}, {}
     for _, o in ipairs(worldobjects) do
@@ -162,8 +160,26 @@ local function onFillWorldObjectContextMenu(playerNum, context, worldobjects, te
             table.insert(squares, sq)
         end
     end
-    if #squares > 0 and hasOpeningOrBarricade(squares) then
-        context:addOption(getText("ContextMenu_ALCTDC_CheckBarricades"), player, onCheckBarricades, squares)
+
+    -- Target building: the clicked one, else the one the player stands in.
+    local target = nil
+    for _, sq in ipairs(squares) do
+        if sq:getBuilding() then target = sq; break end
+    end
+    if not target then
+        local psq = player:getCurrentSquare()
+        if psq and psq:getBuilding() then target = psq end
+    end
+    local canClean = #squares > 0 and hasOpeningOrBarricade(squares)
+    if not target and not canClean then return end
+
+    local menu = ISContextMenu:getNew(context)
+    context:addSubMenu(context:addOption(getText("ContextMenu_ALCTDC_Debug")), menu)
+    if target then
+        menu:addOption(getText("ContextMenu_ALCTDC_RunHere"), player, onRunOnBuilding, target)
+    end
+    if canClean then
+        menu:addOption(getText("ContextMenu_ALCTDC_CheckBarricades"), player, onCheckBarricades, squares)
     end
 end
 

@@ -8,6 +8,38 @@
 
 ALCTDC = ALCTDC or {}
 
+-- ============================ INVENTORY SYNC ===============================
+-- On a dedicated server, items added to a player's inventory stay server-side
+-- until the next login unless the client is told. These helpers add the item
+-- AND send it, the same way vanilla server code does.
+
+local function giveItem(inv, item)
+    if not item then return nil end
+    inv:AddItem(item)
+    if isServer() then sendAddItemToContainer(inv, item) end
+    return item
+end
+
+local function syncHands(player)
+    if isServer() then sendEquip(player) end
+end
+
+-- Vanilla addSheet() takes a Sheet from the character's inventory. In
+-- singleplayer it silently skips when there is none, but on a server it tries
+-- to send the removal of a missing item and logs an error. So on a server we
+-- hand the player a sheet first and let addSheet() consume it (both changes
+-- are sent), and take it back if addSheet() did not use it.
+local function withSheet(player, fn)
+    if not isServer() then fn(); return end
+    local inv = player:getInventory()
+    local sheet = inv and giveItem(inv, instanceItem("Base.Sheet")) or nil
+    fn()
+    if sheet and inv:contains(sheet) then
+        inv:Remove(sheet)
+        sendRemoveItemFromContainer(inv, sheet)
+    end
+end
+
 -- ============================ CURTAINS / SHEETS =============================
 
 function ALCTDC.closeCurtainObject(curtain, player)
@@ -96,13 +128,25 @@ end
 
 -- ============================ PER-OBJECT WORK ==============================
 
+-- True if a window/door separates the inside from the outside. Vanilla
+-- isExterior() needs the outer square flagged "exterior", which a covered
+-- porch or an overhang is not, so such doors were treated as interior and
+-- skipped. Fallback: a room on one side and no room on the other.
+function ALCTDC.opensToOutside(o)
+    if o.isExterior and o:isExterior() then return true end
+    local a = o.getSquare and o:getSquare() or nil
+    local b = o.getOppositeSquare and o:getOppositeSquare() or nil
+    if not a or not b then return false end
+    return (a:getRoom() ~= nil) ~= (b:getRoom() ~= nil)
+end
+
 function ALCTDC.processWindow(window, player, cfg)
     if not window then return false end
 
     -- Sheets/curtains only make sense on windows facing OUTSIDE. In big public
     -- buildings, interior windows (office cubicles, meeting rooms) return
     -- isExterior()==false and are left alone.
-    local isExterior = not (window.isExterior) or window:isExterior()
+    local isExterior = ALCTDC.opensToOutside(window)
 
     local did = false
     if cfg.closeCurtains then
@@ -145,7 +189,7 @@ function ALCTDC.processDoor(door, player, cfg)
     -- Only touch doors that lead OUTSIDE. Interior doors (bathroom, bedroom,
     -- closet...) return isExterior()==false and are left alone: barricading them
     -- would trap the player between rooms, and sheeting them makes no sense.
-    if door.isExterior and not door:isExterior() then
+    if not ALCTDC.opensToOutside(door) then
         return false
     end
 
@@ -193,38 +237,6 @@ function ALCTDC.processDoor(door, player, cfg)
     end
 
     return did
-end
-
--- ============================ INVENTORY SYNC ===============================
--- On a dedicated server, items added to a player's inventory stay server-side
--- until the next login unless the client is told. These helpers add the item
--- AND send it, the same way vanilla server code does.
-
-local function giveItem(inv, item)
-    if not item then return nil end
-    inv:AddItem(item)
-    if isServer() then sendAddItemToContainer(inv, item) end
-    return item
-end
-
-local function syncHands(player)
-    if isServer() then sendEquip(player) end
-end
-
--- Vanilla addSheet() takes a Sheet from the character's inventory. In
--- singleplayer it silently skips when there is none, but on a server it tries
--- to send the removal of a missing item and logs an error. So on a server we
--- hand the player a sheet first and let addSheet() consume it (both changes
--- are sent), and take it back if addSheet() did not use it.
-local function withSheet(player, fn)
-    if not isServer() then fn(); return end
-    local inv = player:getInventory()
-    local sheet = inv and giveItem(inv, instanceItem("Base.Sheet")) or nil
-    fn()
-    if sheet and inv:contains(sheet) then
-        inv:Remove(sheet)
-        sendRemoveItemFromContainer(inv, sheet)
-    end
 end
 
 -- ============================ STARTING SUPPLIES ============================
@@ -396,7 +408,7 @@ end
 -- Turn on the light switch(es) in the player's room; fall back to the whole
 -- building if we can't resolve the room. Wrapped in pcall because the light
 -- switch API is finicky and varies between builds.
-function ALCTDC.turnOnLights(player, buildingDef)
+function ALCTDC.turnOnLights(player, buildingDef, sq)
     local function activateSwitch(sw)
         if not sw then return end
         pcall(function()
@@ -414,7 +426,7 @@ function ALCTDC.turnOnLights(player, buildingDef)
     end
 
     -- Preferred: just the player's current room.
-    local sq = player:getCurrentSquare()
+    sq = sq or player:getCurrentSquare()
     local room = sq and sq.getRoom and sq:getRoom() or nil
     local switched = false
     if room and room.getLightSwitches then
@@ -567,7 +579,7 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
                                 ALCTDC.log(string.format(
                                     "DOOR z=%d north=%s scanned=%s belongs=%s exterior=%s open=%s barricaded=%s curtainOK=%s sq=[%s] opp=[%s] sprite=%s",
                                     q:getZ(), tostring(o:isNorth()), tostring(seen[o] == true),
-                                    tostring(belongsToMyBuilding(o)), tostring(o:isExterior()),
+                                    tostring(belongsToMyBuilding(o)), tostring(o:isExterior()) .. "/" .. tostring(ALCTDC.opensToOutside(o)),
                                     tostring(o:IsOpen()), tostring(o:isBarricaded()),
                                     tostring(o.canAddCurtain and o:canAddCurtain()),
                                     sqInfo(o:getSquare()), sqInfo(opp),
@@ -598,14 +610,16 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
     end
 
     if cfg.turnOnLight then
-        ALCTDC.turnOnLights(player, buildingDef)
+        ALCTDC.turnOnLights(player, buildingDef, opts.square)
     end
 
     -- TV/radio state only reaches other players when a CLIENT changes it
     -- (DeviceData sends its packet from the client side only), so on a server
     -- we ask the player's client to do it, as vanilla's radio action does.
     if isServer() then
-        sendServerCommand(player, "ALCTDC", "configureDevices", {})
+        local tsq = opts.square or player:getCurrentSquare()
+        sendServerCommand(player, "ALCTDC", "configureDevices",
+            tsq and { x = tsq:getX(), y = tsq:getY(), z = tsq:getZ() } or {})
     else
         ALCTDC.configureDevices(player, buildingDef, cfg)
     end
@@ -735,9 +749,16 @@ function ALCTDC.onClientCommand(module, command, player, args)
             ALCTDC.warn("Refused admin action from " .. tostring(player:getUsername()) .. ".")
             return
         end
-        local buildingDef = player.getCurrentBuildingDef and player:getCurrentBuildingDef() or nil
+        -- The clicked building if the client sent one, else the player's own.
+        local sq = args.x and getCell():getGridSquare(tonumber(args.x) or 0, tonumber(args.y) or 0, tonumber(args.z) or 0) or nil
+        local b = sq and sq:getBuilding() or nil
+        local buildingDef = b and b:getDef() or nil
+        if not buildingDef then
+            sq = player:getCurrentSquare()
+            buildingDef = player.getCurrentBuildingDef and player:getCurrentBuildingDef() or nil
+        end
         if not buildingDef then return end
-        ALCTDC.applyToBuilding(player, buildingDef, { giveSupplies = false })
+        ALCTDC.applyToBuilding(player, buildingDef, { giveSupplies = false, square = sq })
         ALCTDC.log("Manual building setup done.")
 
     elseif command == "removeInvisibleBarricades" then
