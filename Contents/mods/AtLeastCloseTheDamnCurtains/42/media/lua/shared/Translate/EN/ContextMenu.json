@@ -1,3 +1,5 @@
 {
-  "ContextMenu_ALCTDC_CheckBarricades": "ALCTDC: Remove invisible barricades"
+  "ContextMenu_ALCTDC_Debug": "[ALCTDC] Debug",
+  "ContextMenu_ALCTDC_RunHere": "Close the curtains (+ barricade and stuff)",
+  "ContextMenu_ALCTDC_CheckBarricades": "Remove invisible barricades"
 }

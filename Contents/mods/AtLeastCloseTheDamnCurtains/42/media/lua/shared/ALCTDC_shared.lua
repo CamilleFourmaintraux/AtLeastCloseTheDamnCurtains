@@ -50,8 +50,16 @@ function ALCTDC.isEnabledForCharacter(mode, index)
 end
 
 -- An IsoBarricade with no planks still blocks climbing but can't be removed by the player.
+-- Barricade The Door (Workshop 3807705597) blocks a door with a chair: an
+-- invisible IsoBarricade with no planks, marked in its mod data. It is
+-- meant to be there, so it is never treated as a stray one.
+local function isOtherModBarricade(b)
+    local md = b.hasModData and b:hasModData() and b:getModData() or nil
+    return md ~= nil and md.chairBarricadeNative == true
+end
+
 local function isEmptyBarricade(b)
-    return b and b.getNumPlanks and b:getNumPlanks() == 0
+    return b and b.getNumPlanks and b:getNumPlanks() == 0 and not isOtherModBarricade(b)
         and not (b.isMetal and b:isMetal()) and not (b.isMetalBar and b:isMetalBar())
 end
 
@@ -95,6 +103,37 @@ function ALCTDC.removeEmptyBarricadesAround(sq, radius)
         end
     end
     return removed
+end
+
+-- Admin/debug actions. Multiplayer: only roles with the vanilla debug context
+-- menu capability (admin by default). In B42 a regular player's access level is
+-- a role name such as "user", not "none", so the old access-level test let
+-- everyone through. Singleplayer: debug mode or a staff access level, as before.
+function ALCTDC.canUseAdminAction(player)
+    if not player then return false end
+    if isClient() or isServer() then
+        local ok, allowed = pcall(function()
+            local role = player:getRole()
+            return role ~= nil and role:hasCapability(Capability.UseDebugContextMenu)
+        end)
+        return ok and allowed == true
+    end
+    if getDebug and getDebug() then return true end
+    local ok, lvl = pcall(function() return player:getAccessLevel() end)
+    if ok and lvl and lvl ~= "" and string.lower(tostring(lvl)) ~= "none" then return true end
+    return false
+end
+
+-- Multiplayer client: ask the server. Singleplayer or server: run the handler directly.
+function ALCTDC.request(player, command, args)
+    args = args or {}
+    if isClient() then
+        sendClientCommand(player, "ALCTDC", command, args)
+        return nil
+    end
+    if ALCTDC.onClientCommand then
+        return ALCTDC.onClientCommand("ALCTDC", command, player, args)
+    end
 end
 
 function ALCTDC.getConfig()
@@ -243,6 +282,69 @@ ALCTDC.RADIO_CHANNELS = {
     101200,  -- KnoxTalk Radio
     107600,  -- Unknown Frequency
 }
+
+-- ============================ TV / RADIO ===================================
+
+-- Runs on the client in multiplayer (see applyToBuilding), directly in singleplayer.
+
+-- Apply a preset channel + volume + on/off to one device (TV or radio).
+local function applyDevice(deviceData, isTV, cfg)
+    if not deviceData then return end
+    pcall(function()
+        local chanTable = isTV and ALCTDC.TV_CHANNELS or ALCTDC.RADIO_CHANNELS
+        local chanPreset = isTV and cfg.tvChannel or cfg.radioChannel
+        local volPreset  = isTV and cfg.tvVolume or cfg.radioVolume
+        local turnOn     = isTV and cfg.tvOn or cfg.radioOn
+
+        -- Channel: index 1 = Unchanged (leave as-is), else a channel value.
+        local chan = chanTable[chanPreset]
+        if type(chan) == "number" and deviceData.setChannel then
+            deviceData:setChannel(chan)
+        end
+
+        -- Volume: index 1 = Unchanged (leave as-is), else a float 0.0..1.0.
+        local vol = ALCTDC.DEVICE_VOLUMES[volPreset]
+        if vol ~= nil and deviceData.setDeviceVolume then
+            deviceData:setDeviceVolume(vol)
+        end
+
+        -- On/off.
+        if deviceData.setIsTurnedOn then
+            deviceData:setIsTurnedOn(turnOn == true)
+        end
+        -- Sync to clients.
+        if deviceData.transmitPresets then deviceData:transmitPresets() end
+    end)
+end
+
+-- Scan the building for TV/radio objects and configure them.
+function ALCTDC.configureDevices(player, buildingDef, cfg)
+    if not buildingDef or not buildingDef.getRooms then return end
+    local rooms = buildingDef:getRooms()
+    for i = 0, rooms:size() - 1 do
+        local rdef = rooms:get(i)
+        local iroom = rdef and rdef:getIsoRoom()
+        if iroom then
+            local squares = iroom:getSquares()
+            if squares then
+                for s = 0, squares:size() - 1 do
+                    local sq = squares:get(s)
+                    if sq then
+                        local objects = sq:getObjects()
+                        for k = 0, objects:size() - 1 do
+                            local o = objects:get(k)
+                            -- TVs and radios placed in the world are IsoWaveSignal objects.
+                            if instanceof(o, "IsoWaveSignal") then
+                                local dd = o:getDeviceData()
+                                if dd then applyDevice(dd, dd:getIsTelevision() == true, cfg) end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
 
 return ALCTDC
 

@@ -12,6 +12,9 @@ local function wrapUnbarricade()
         if original then
             cls[name] = function(self, ...)
                 local result = original(self, ...)
+                -- In multiplayer the server runs complete() too and cleans up
+                -- there; the client does not need to ask for it again.
+                if isClient() then return result end
                 pcall(function()
                     local chr = self.character
                     local sq = chr and chr:getCurrentSquare()

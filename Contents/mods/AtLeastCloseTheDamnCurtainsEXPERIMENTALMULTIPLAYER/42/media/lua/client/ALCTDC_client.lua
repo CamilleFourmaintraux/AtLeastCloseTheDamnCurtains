@@ -97,7 +97,6 @@ Events.OnPlayerUpdate.Add(ALCTDC.tick)
 -- ============================ MESSAGES =====================================
 
 local function showMessage(player, msg, r, g, b)
-    ALCTDC.log(msg)
     player:setHaloNote(msg, r or 255, g or 255, b or 255, 300)
 end
 

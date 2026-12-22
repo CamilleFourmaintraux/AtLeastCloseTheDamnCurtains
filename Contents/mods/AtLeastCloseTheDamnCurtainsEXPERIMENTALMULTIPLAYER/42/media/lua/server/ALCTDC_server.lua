@@ -147,7 +147,6 @@ function ALCTDC.barricadeDoor(door, player, cfg)
     if door.IsOpen and door:IsOpen() then
         pcall(function() door:ToggleDoor(player) end)
         if door:IsOpen() then
-            ALCTDC.log("Door left unbarricaded: it is open and could not be closed.")
             return false
         end
     end
@@ -275,19 +274,10 @@ function ALCTDC.processDoor(door, player, cfg)
                     did = true
                 end
             else
-                -- FIX: use the two-argument addSheet(inside, chr). The one-arg
-                -- version decides the side from the PLAYER'S position relative to
-                -- the door, but at spawn the player stands in one spot and is not
-                -- on the right side of every door -- so doors facing away (the
-                -- "bottom-left / bottom-right" ones) silently got no sheet. Asking
-                -- explicitly for the INSIDE face places the sheet on every glass
-                -- door regardless of where the player is standing.
+                -- addSheet(inside, chr): "inside" means the door's OWN square,
+                -- not the building's inside, and the one-arg version picks the
+                -- side from where the player stands. Ask for the room's side.
                 if door.addSheet then
-                    -- pcall guards against the rare door that rejects the inside
-                    -- face; we then fall back to the one-arg version.
-                    -- addSheet(inside, chr): "inside" means the door's OWN square,
-                    -- not the building's inside. Pick the square that has the room
-                    -- (sideFlag: true = the room is on the opposite square).
                     local roomOpposite = sideFlag(door, false)
                     local onOwnSquare = true
                     if roomOpposite ~= nil then onOwnSquare = not roomOpposite end
@@ -336,7 +326,6 @@ function ALCTDC.giveSupplies(player, cfg)
                 if hammer.setEquipped then hammer:setEquipped(true) end
                 syncHands(player)
             end
-            ALCTDC.log("Gave a hammer (equipped, durability preset " .. tostring(cfg.hammerDurability) .. ").")
         end
     end
 
@@ -344,7 +333,6 @@ function ALCTDC.giveSupplies(player, cfg)
     local nails = cfg.nailsRandom and (ZombRand(9) + 1) or cfg.nailsAmount
     if nails and nails > 0 then
         for _ = 1, nails do giveItem(inv, instanceItem("Base.Nails")) end
-        ALCTDC.log("Gave " .. nails .. " nails.")
     end
 
     -- Planks: same rule.
@@ -354,7 +342,6 @@ function ALCTDC.giveSupplies(player, cfg)
             local plank = instanceItem("Base.Plank")
             giveItem(inv, plank)
         end
-        ALCTDC.log("Gave " .. planks .. " planks.")
     end
 
     -- FOOD: a plastic bag containing random canned goods.
@@ -398,12 +385,7 @@ function ALCTDC.giveSupplies(player, cfg)
                     ALCTDC.warn("Unknown food item id '" .. tostring(pick) .. "' (skipped).")
                 end
             end
-            if bag and container then
-                giveItem(inv, bag)
-                ALCTDC.log("Gave a plastic bag with " .. given .. " canned food item(s).")
-            else
-                ALCTDC.log("Gave " .. given .. " canned food item(s) (no bag available).")
-            end
+            if bag and container then giveItem(inv, bag) end
         end
     end
 
@@ -436,7 +418,6 @@ function ALCTDC.giveSupplies(player, cfg)
                     end
                     syncHands(player)
                 end
-                ALCTDC.log("Gave weapon: " .. wtype .. " (equipped).")
             else
                 ALCTDC.warn("Unknown weapon item id '" .. tostring(wtype) .. "' (skipped).")
             end
@@ -446,17 +427,17 @@ function ALCTDC.giveSupplies(player, cfg)
     -- Small extras.
     if cfg.givePencil then
         local pencil = instanceItem("Base.Pencil")
-        if pencil then giveItem(inv, pencil); ALCTDC.log("Gave a pencil.")
+        if pencil then giveItem(inv, pencil)
         else ALCTDC.warn("Unknown item id 'Base.Pencil' (skipped).") end
     end
     if cfg.giveWatch then
         local watch = instanceItem("Base.WristWatch_Right_DigitalBlack")
-        if watch then giveItem(inv, watch); ALCTDC.log("Gave a watch.")
+        if watch then giveItem(inv, watch)
         else ALCTDC.warn("Unknown item id 'Base.WristWatch_Right_DigitalBlack' (skipped).") end
     end
     if cfg.giveFlashlight then
         local torch = instanceItem("Base.HandTorch")
-        if torch then giveItem(inv, torch); ALCTDC.log("Gave a flashlight.")
+        if torch then giveItem(inv, torch)
         else ALCTDC.warn("Unknown item id 'Base.HandTorch' (skipped).") end
     end
 end
@@ -475,7 +456,6 @@ function ALCTDC.loadPistol(pistol)
         if pistol.setRoundChambered then pistol:setRoundChambered(true) end
         if pistol.setJammed then pistol:setJammed(false) end
     end)
-    ALCTDC.log("Loaded the pistol.")
 end
 
 -- ============================ LIGHTS =======================================
@@ -513,15 +493,11 @@ function ALCTDC.turnOnLights(player, buildingDef, sq)
             end
         end
     end
-    if switched then
-        ALCTDC.log("Turned on the light(s) in the spawn room.")
-        return
-    end
+    if switched then return end
 
     -- Fallback: every switch in every room of the building.
     if buildingDef and buildingDef.getRooms then
         local rooms = buildingDef:getRooms()
-        local any = false
         for i = 0, rooms:size() - 1 do
             local rdef = rooms:get(i)
             local iroom = rdef and rdef:getIsoRoom()
@@ -530,13 +506,10 @@ function ALCTDC.turnOnLights(player, buildingDef, sq)
                 if list then
                     for j = 0, list:size() - 1 do
                         activateSwitch(list:get(j))
-                        any = true
                     end
                 end
             end
         end
-        ALCTDC.log(any and "Turned on all light(s) in the building (fallback)."
-                       or "No light switches found to turn on.")
     end
 end
 
@@ -549,19 +522,13 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
     local cfg = ALCTDC.getConfig()
 
     local rooms = buildingDef:getRooms()
-    if not rooms then ALCTDC.log("Building def has no rooms; aborting."); return end
+    if not rooms then return end
 
-    -- Collect windows/doors from every room's squares.
-    --
-    -- IMPORTANT (isometric tile quirk): a window/door does NOT live on both of
-    -- the squares it separates. In PZ, a wall object is stored on the square to
-    -- its SOUTH/EAST as the NORTH/WEST edge of that square. So iterating only a
-    -- room's own squares catches the north/west openings but misses south/east
-    -- ones. To be thorough (and to catch doors on squares that belong to no
-    -- RoomDef, e.g. a hallway edge), we inspect ALL 8 neighbours of each room
-    -- square plus the square itself. De-duplication by object identity means a
-    -- shared edge is never processed twice, and isExterior() filtering keeps us
-    -- from touching interior doors regardless.
+    -- Collect the windows/doors of every room. A wall object lives on ONE of
+    -- the two squares it separates: the square to its south/east holds it as
+    -- its north/west edge. So a room's own squares give its north/west
+    -- openings, and their east and south neighbours give the south/east ones.
+    -- Objects are de-duplicated by identity.
     local cell = getCell()
     local seen = {}          -- object -> true, dedup
     local windows, doors = {}, {}
@@ -623,65 +590,12 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
         end
     end
 
-    ALCTDC.log("Found " .. #windows .. " window(s) and " .. #doors .. " door(s).")
-
-    -- TEMPORARY diagnostics for the long-standing "south/east doors get nothing"
-    -- bug: list every door around the building, including the ones the normal
-    -- scan above did not pick, with the values that decide what happens to it.
-    if ALCTDC.DEBUG_DOORS and cell then
-        local listed = {}
-        local function sqInfo(q)
-            if not q then return "nil" end
-            local b = q:getBuilding()
-            return q:getX() .. "," .. q:getY() .. ",room=" .. tostring(q:getRoom() ~= nil)
-                .. ",mine=" .. tostring(b ~= nil and b:getDef() == myBuildingDef)
-        end
-        for i = 0, rooms:size() - 1 do
-            local isoRoom = rooms:get(i) and rooms:get(i):getIsoRoom()
-            local squares = isoRoom and isoRoom:getSquares()
-            for s2 = 0, (squares and squares:size() or 0) - 1 do
-                local sq = squares:get(s2)
-                for dx = -1, 1 do
-                    for dy = -1, 1 do
-                        local q = cell:getGridSquare(sq:getX() + dx, sq:getY() + dy, sq:getZ())
-                        local objs = q and q:getObjects()
-                        for k = 0, (objs and objs:size() or 0) - 1 do
-                            local o = objs:get(k)
-                            if instanceof(o, "IsoDoor") and not listed[o] then
-                                listed[o] = true
-                                pcall(function()
-                                local opp = o.getOppositeSquare and o:getOppositeSquare() or nil
-                                ALCTDC.log(string.format(
-                                    "DOOR z=%d north=%s scanned=%s belongs=%s exterior=%s open=%s barricaded=%s curtainOK=%s sq=[%s] opp=[%s] sprite=%s",
-                                    q:getZ(), tostring(o:isNorth()), tostring(seen[o] == true),
-                                    tostring(belongsToMyBuilding(o)), tostring(o:isExterior()) .. "/" .. tostring(ALCTDC.opensToOutside(o)),
-                                    tostring(o:IsOpen()), tostring(o:isBarricaded()),
-                                    tostring(o.canAddCurtain and o:canAddCurtain()),
-                                    sqInfo(o:getSquare()), sqInfo(opp),
-                                    tostring(o:getSprite() and o:getSprite():getName())))
-                                end)
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-
     local changed = 0
     for _, w in ipairs(windows) do
         if ALCTDC.processWindow(w, player, cfg) then changed = changed + 1 end
     end
     for _, d in ipairs(doors) do
-        local did = ALCTDC.processDoor(d, player, cfg)
-        if did then changed = changed + 1 end
-        if ALCTDC.DEBUG_DOORS then
-            pcall(function()
-                ALCTDC.log(string.format("DOOR at %d,%d north=%s -> changed=%s barricaded=%s curtain=%s",
-                    d:getSquare():getX(), d:getSquare():getY(), tostring(d:isNorth()), tostring(did),
-                    tostring(d:isBarricaded()), tostring(d:HasCurtains() ~= nil)))
-            end)
-        end
+        if ALCTDC.processDoor(d, player, cfg) then changed = changed + 1 end
     end
 
     if cfg.turnOnLight then
@@ -701,7 +615,8 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
 
     if opts.giveSupplies then ALCTDC.giveSupplies(player, cfg) end
 
-    ALCTDC.log("Done. " .. changed .. " object(s) modified.")
+    ALCTDC.log((opts.giveSupplies and "Starting house" or "Building") .. " of " .. tostring(player:getUsername())
+        .. ": " .. #windows .. " window(s), " .. #doors .. " door(s), " .. changed .. " changed.")
 end
 
 -- ============================ CHARACTERS / ZOMBIES =========================
@@ -774,13 +689,12 @@ local function applyStartingHouse(player)
         if cfg.removeZombiesOnRespawn and md.ALCTDC_charIndex >= 2
            and player:getHoursSurvived() < ALCTDC.ZOMBIE_CLEAR_MAX_HOURS then
             local n = ALCTDC.removeZombiesInBuilding(buildingDef)
-            ALCTDC.log("Removed " .. n .. " zombie(s) from the respawn building.")
+            if n > 0 then ALCTDC.log("Removed " .. n .. " zombie(s) from the respawn building.") end
         end
         if md.ALCTDC_skipSetup then
             ALCTDC.log("Character #" .. md.ALCTDC_charIndex .. " excluded by sandbox setting; skipping setup.")
         else
             ALCTDC.applyToBuilding(player, buildingDef, { giveSupplies = true })
-            ALCTDC.log("Starting-house setup done.")
         end
     else
         -- The client only asks once IT sees the player in a streamed-in
@@ -789,11 +703,9 @@ local function applyStartingHouse(player)
         -- Ask the client to try again a few times before giving up.
         md.ALCTDC_retries = (md.ALCTDC_retries or 0) + 1
         if isServer() and md.ALCTDC_retries <= ALCTDC.MAX_START_RETRIES then
-            ALCTDC.log("Spawn: server does not see the player in a building yet; retry " .. md.ALCTDC_retries .. ".")
             sendServerCommand(player, "ALCTDC", "retryStart", {})
             return
         end
-        ALCTDC.log("Spawn: player not inside a building; nothing to do.")
     end
     md.ALCTDC_done = true
     syncModData(player)
@@ -846,9 +758,11 @@ function ALCTDC.onClientCommand(module, command, player, args)
         end
         if not buildingDef then return end
         ALCTDC.applyToBuilding(player, buildingDef, { giveSupplies = false, square = sq })
-        ALCTDC.log("Manual building setup done.")
 
     elseif command == "removeInvisibleBarricades" then
+        -- notify = sent by the admin menu; without it, the automatic cleanup
+        -- after a plank is removed (server side, see ALCTDC_repair.lua).
+        if args.notify and not ALCTDC.canUseAdminAction(player) then return end
         return removeInvisibleBarricades(player, args)
     end
 end

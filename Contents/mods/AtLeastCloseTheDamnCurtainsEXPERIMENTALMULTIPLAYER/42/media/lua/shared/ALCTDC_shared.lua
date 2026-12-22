@@ -6,9 +6,6 @@
 
 ALCTDC = ALCTDC or {}
 
--- TEMPORARY: per-door diagnostics in the server log (see applyToBuilding).
-ALCTDC.DEBUG_DOORS = true
-
 function ALCTDC.log(msg)
     print("[ALCTDC] " .. tostring(msg))
 end
@@ -324,7 +321,6 @@ end
 function ALCTDC.configureDevices(player, buildingDef, cfg)
     if not buildingDef or not buildingDef.getRooms then return end
     local rooms = buildingDef:getRooms()
-    local count = 0
     for i = 0, rooms:size() - 1 do
         local rdef = rooms:get(i)
         local iroom = rdef and rdef:getIsoRoom()
@@ -337,15 +333,10 @@ function ALCTDC.configureDevices(player, buildingDef, cfg)
                         local objects = sq:getObjects()
                         for k = 0, objects:size() - 1 do
                             local o = objects:get(k)
-                            -- A TV/radio object exposes getDeviceData().
-                            if o and o.getDeviceData then
+                            -- TVs and radios placed in the world are IsoWaveSignal objects.
+                            if instanceof(o, "IsoWaveSignal") then
                                 local dd = o:getDeviceData()
-                                if dd then
-                                    -- getIsTelevision() distinguishes TV vs radio.
-                                    local isTV = dd.getIsTelevision and dd:getIsTelevision()
-                                    applyDevice(dd, isTV == true, cfg)
-                                    count = count + 1
-                                end
+                                if dd then applyDevice(dd, dd:getIsTelevision() == true, cfg) end
                             end
                         end
                     end
@@ -353,7 +344,6 @@ function ALCTDC.configureDevices(player, buildingDef, cfg)
             end
         end
     end
-    ALCTDC.log("Configured " .. count .. " TV/radio device(s).")
 end
 
 return ALCTDC
