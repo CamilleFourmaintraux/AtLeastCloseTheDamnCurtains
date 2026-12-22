@@ -1,8 +1,7 @@
 version=1
 id=3787420296
 title=At Least Close The Damn Curtains
-description=[h1]>>> NOW WORKS IN MULTIPLAYER! <<<[/h1]
-description=[b]The most requested feature in the comments is finally here: the main mod now works in singleplayer AND on multiplayer servers. Your existing singleplayer saves keep working.[/b]
+description=[h1]>>> NOW IN MULTIPLAYER! <<<[/h1]
 description=
 description=[h1]At Least Close The Damn Curtains[/h1]
 description=
