@@ -244,8 +244,14 @@ function ALCTDC.processDoor(door, player, cfg)
                 if door.addSheet then
                     -- pcall guards against the rare door that rejects the inside
                     -- face; we then fall back to the one-arg version.
+                    -- addSheet(inside, chr): "inside" means the door's OWN square,
+                    -- not the building's inside. Pick the square that has the room
+                    -- (sideFlag: true = the room is on the opposite square).
+                    local roomOpposite = sideFlag(door, false)
+                    local onOwnSquare = true
+                    if roomOpposite ~= nil then onOwnSquare = not roomOpposite end
                     withSheet(player, function()
-                        local ok = pcall(function() door:addSheet(true, player) end)
+                        local ok = pcall(function() door:addSheet(onOwnSquare, player) end)
                         if not ok then door:addSheet(player) end
                     end)
                     if door.setCurtainOpen then
