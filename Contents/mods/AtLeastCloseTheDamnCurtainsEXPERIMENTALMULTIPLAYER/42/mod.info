@@ -1,0 +1,8 @@
+name=At Least Close The Damn Curtains - Experimental Multiplayer
+id=AtLeastCloseTheDamnCurtainsEXPERIMENTALMULTIPLAYER
+description=Experimental multiplayer version of At Least Close The Damn Curtains. Use it instead of the main mod, not alongside it. Closes curtains and sheets in your starting house at spawn, turns on the light, sets your TV/radio, and offers optional barricading and starting supplies (hammer, nails, planks, canned food, a weapon, pencil, watch, flashlight). Spawn-selector compatible. Available in EN, FR, ES, PT, IT, DE.
+poster=poster.png
+icon=poster.png
+author=Cam3
+modversion=1.10.1
+incompatible=\AtLeastCloseTheDamnCurtains,\BarricadedTraitb42,\BarricadedTrait,\BarricadedStartb42,\BarricadedStart

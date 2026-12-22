@@ -1,0 +1,261 @@
+VERSION = 1,
+
+option ALCTDC.EnabledForCharacters
+{
+    type = enum,
+    numValues = 4,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_EnabledForCharacters,
+    valueTranslation = ALCTDC_EnabledForCharactersValues,
+}
+
+option ALCTDC.RemoveZombiesOnRespawn
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_RemoveZombiesOnRespawn,
+}
+
+option ALCTDC.CloseCurtains
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_CloseCurtains,
+}
+
+option ALCTDC.AddSheets
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_AddSheets,
+}
+
+option ALCTDC.TurnOnLight
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_TurnOnLight,
+}
+
+option ALCTDC.WindowBarricadeMode
+{
+    type = enum,
+    numValues = 4,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_WindowBarricadeMode,
+    valueTranslation = ALCTDC_WindowBarricadeModes,
+}
+
+option ALCTDC.BarricadeDoors
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_BarricadeDoors,
+}
+
+option ALCTDC.PlanksMinRandomAmount
+{
+    type = integer,
+    min = 0,
+    max = 4,
+    default = 2,
+    page = ALCTDC,
+    translation = ALCTDC_PlanksMinRandomAmount,
+}
+
+option ALCTDC.PlanksMaxRandomAmount
+{
+    type = integer,
+    min = 1,
+    max = 4,
+    default = 3,
+    page = ALCTDC,
+    translation = ALCTDC_PlanksMaxRandomAmount,
+}
+
+option ALCTDC.RestrictBarricadesToFirstFloor
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_RestrictBarricadesToFirstFloor,
+}
+
+option ALCTDC.GiveHammerToPlayer
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveHammerToPlayer,
+}
+
+option ALCTDC.HammerDurability
+{
+    type = enum,
+    numValues = 6,
+    default = 2,
+    page = ALCTDC,
+    translation = ALCTDC_HammerDurability,
+    valueTranslation = ALCTDC_HammerDurabilities,
+}
+
+option ALCTDC.NailsRandomAmount
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_NailsRandomAmount,
+}
+
+option ALCTDC.NailsAmount
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = ALCTDC,
+    translation = ALCTDC_NailsAmount,
+}
+
+option ALCTDC.PlanksRandomAmount
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_PlanksRandomAmount,
+}
+
+option ALCTDC.PlanksAmount
+{
+    type = integer,
+    min = 0,
+    max = 4,
+    default = 0,
+    page = ALCTDC,
+    translation = ALCTDC_PlanksAmount,
+}
+
+option ALCTDC.GiveFoodAmount
+{
+    type = enum,
+    numValues = 6,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_GiveFoodAmount,
+    valueTranslation = ALCTDC_GiveFoodAmounts,
+}
+
+option ALCTDC.DependOnFoodScarcity
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_DependOnFoodScarcity,
+}
+
+option ALCTDC.GiveWeapon
+{
+    type = enum,
+    numValues = 17,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_GiveWeapon,
+    valueTranslation = ALCTDC_GiveWeapons,
+}
+
+option ALCTDC.WeaponDurability
+{
+    type = enum,
+    numValues = 6,
+    default = 4,
+    page = ALCTDC,
+    translation = ALCTDC_WeaponDurability,
+    valueTranslation = ALCTDC_WeaponDurabilities,
+}
+
+option ALCTDC.GivePencil
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GivePencil,
+}
+
+option ALCTDC.GiveWatch
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveWatch,
+}
+
+option ALCTDC.GiveFlashlight
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveFlashlight,
+}
+
+option ALCTDC.TVOn
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_TVOn,
+}
+
+option ALCTDC.TVChannel
+{
+    type = enum,
+    numValues = 11,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_TVChannel,
+    valueTranslation = ALCTDC_TVChannels,
+}
+
+option ALCTDC.TVVolume
+{
+    type = enum,
+    numValues = 7,
+    default = 3,
+    page = ALCTDC,
+    translation = ALCTDC_TVVolume,
+    valueTranslation = ALCTDC_DeviceVolumes,
+}
+
+option ALCTDC.RadioOn
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_RadioOn,
+}
+
+option ALCTDC.RadioChannel
+{
+    type = enum,
+    numValues = 8,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_RadioChannel,
+    valueTranslation = ALCTDC_RadioChannels,
+}
+
+option ALCTDC.RadioVolume
+{
+    type = enum,
+    numValues = 7,
+    default = 3,
+    page = ALCTDC,
+    translation = ALCTDC_RadioVolume,
+    valueTranslation = ALCTDC_DeviceVolumes,
+}

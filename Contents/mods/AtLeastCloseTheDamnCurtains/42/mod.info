@@ -5,4 +5,4 @@ poster=poster.png
 icon=poster.png
 author=Cam3
 modversion=1.10.1
-incompatible=\BarricadedTraitb42,\BarricadedTrait,\BarricadedStartb42,\BarricadedStart
+incompatible=\AtLeastCloseTheDamnCurtainsEXPERIMENTALMULTIPLAYER,\BarricadedTraitb42,\BarricadedTrait,\BarricadedStartb42,\BarricadedStart

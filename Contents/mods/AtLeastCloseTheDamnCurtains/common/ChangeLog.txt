@@ -152,6 +152,7 @@ Added
 - New option "Characters affected": apply the mod to every character, the first character only, the first two characters only, or every character except the first. A new character is created each time you respawn after dying in the same save.
 - New option "Remove zombies from your house on respawn" (on by default): after you die and respawn, the zombies inside the building your new character spawns in are removed, so you don't end up locked in a barricaded house with them. The game already does this for your first character only. Applies even to characters excluded by "Characters affected".
 - Debug mode only: right-clicking near a window or door shows "ALCTDC: Remove invisible barricades", which removes any invisible barricade left there by an earlier version.
+- New optional sub-mod "At Least Close The Damn Curtains - Experimental Multiplayer": the same mod with experimental multiplayer support, shipped in this same Workshop item. Enable either the main mod or the Experimental one, not both.
 
 Changed
 - Barricade planks are now set with two options only, "Planks per side: minimum" and "Planks per side: maximum". Set both to the same value for a fixed number of planks. "Random amount of planks" and "Planks per side" were removed.
