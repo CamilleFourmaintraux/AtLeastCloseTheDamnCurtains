@@ -110,5 +110,5 @@ description=[h1]Workshop ID[/h1]
 description=
 description=[b]Workshop ID:[/b] 3787420296
 description=[b]Mod ID:[/b] AtLeastCloseTheDamnCurtains
-tags=Build 42;Realistic;QoL
+tags=Build 42;Multiplayer;Realistic;QoL
 visibility=public
