@@ -194,7 +194,7 @@
   "Sandbox_ALCTDC_RadioListenerCost": "Trait Radio Listener: points it costs",
   "Sandbox_ALCTDC_RadioListenerCost_tooltip": "0 = free: every character may take it.",
   "Sandbox_ALCTDC_NegligentEnabled": "Trait Negligent",
-  "Sandbox_ALCTDC_NegligentEnabled_tooltip": "Offers the bad trait Negligent: the character starts in boxers, with nothing else (no clothes, weapon, food or starter kit; keys are kept).",
+  "Sandbox_ALCTDC_NegligentEnabled_tooltip": "Offers the bad trait Negligent: the character starts in boxers (and a bra for a woman), with nothing else (no clothes, weapon, food or starter kit; keys are kept).",
   "Sandbox_ALCTDC_NegligentCost": "Trait Negligent: points it gives",
   "Sandbox_ALCTDC_ObliviousEnabled": "Trait Oblivious",
   "Sandbox_ALCTDC_ObliviousEnabled_tooltip": "Offers the bad trait Oblivious: the starting house's outside windows and doors are opened, every light, the TV and the radio are turned on loud, and the character shouts on arrival.",

@@ -745,7 +745,8 @@ local function isKey(item)
 end
 
 -- Starting house only: nothing in the hands, nothing worn, nothing carried
--- (the vanilla starter kit included) but the keys, then a pair of boxers.
+-- (the vanilla starter kit included) but the keys, then a pair of boxers
+-- (and a bra for a woman).
 function ALCTDC.stripNegligent(player)
     local inv = player:getInventory()
     if not inv then return end
@@ -780,6 +781,7 @@ function ALCTDC.stripNegligent(player)
     pcall(triggerEvent, "OnClothingUpdated", player)
     if isServer() then pcall(syncVisuals, player) end
     giveWorn(player, { "Base.Boxers_White" })
+    if player.isFemale and player:isFemale() then giveWorn(player, { "Base.Bra_Straps_Black" }) end
     ALCTDC.log("Negligent: removed " .. removed .. " item(s) from " .. tostring(player:getUsername()) .. ".")
 end
 

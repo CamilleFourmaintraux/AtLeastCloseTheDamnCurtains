@@ -189,7 +189,7 @@ Fixed
 Added
 - Every feature is now a trait, picked in character creation. Groups: Secretive (curtains closed, sheets, light on), Well-Prepared (windows and doors barricaded, light on, a hammer if you have none), Handyman's Kit (hammer, nails, planks), Utility Kit (flashlight, watch, pencil, boxers) and Couch Potato (TV and radio). Alone: Stockpiler (canned food) and Armed (a weapon).
 - One trait per feature, off by default: Drawn Curtains, Lights On, Boarded Windows, Barricaded Doors, Hammer Lover, Nail Hoarder, Lumber Stash, Blackout Ready, Punctual, Note Taker, Spare Underwear, TV Watcher and Radio Listener. A group can't be taken with the traits it is made of.
-- Bad traits: Negligent (starts in boxers with nothing else but the keys) and Oblivious (windows and doors open, every light, TV and radio on loud, a shout on arrival).
+- Bad traits: Negligent (starts in boxers, and a bra for a woman, with nothing else but the keys) and Oblivious (windows and doors open, every light, TV and radio on loud, a shout on arrival).
 - Each trait has two sandbox settings: enabled, and its cost (0 = free for every character who wants it). The descriptions list what each trait gives with your settings.
 - The watch is worn on the right wrist (else the left, else it goes in the inventory). New: boxers (and a bra for a woman), worn if you have none.
 - "Barricaded doors: hammer durability": the hammer that comes with barricaded doors when you get no other one, very low (10%) by default.
