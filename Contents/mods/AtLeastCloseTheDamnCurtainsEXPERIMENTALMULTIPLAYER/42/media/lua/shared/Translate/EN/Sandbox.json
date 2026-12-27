@@ -27,7 +27,7 @@
   "Sandbox_ALCTDC_HammerDurabilities_option4": "High (75%%)",
   "Sandbox_ALCTDC_HammerDurabilities_option5": "Very high (90%%)",
   "Sandbox_ALCTDC_HammerDurabilities_option6": "Full (100%%)",
-  "Sandbox_ALCTDC_HammerDurability_tooltip": "Condition of the hammer you are given (Handyman's Kit, Hammer Lover, and the barricaded doors when you have none).",
+  "Sandbox_ALCTDC_HammerDurability_tooltip": "Condition of the hammer you are given (Handyman's Kit, Hammer Lover).",
   "Sandbox_ALCTDC_NailsRandomAmount": "Random amount of nails",
   "Sandbox_ALCTDC_NailsRandomAmount_tooltip": "If on, you get a random number of nails (1-9). Overrides the fixed nails amount below.",
   "Sandbox_ALCTDC_NailsAmount": "Nails amount",
@@ -198,5 +198,7 @@
   "Sandbox_ALCTDC_NegligentCost": "Trait Negligent: points it gives",
   "Sandbox_ALCTDC_ObliviousEnabled": "Trait Oblivious",
   "Sandbox_ALCTDC_ObliviousEnabled_tooltip": "Offers the bad trait Oblivious: the starting house's outside windows and doors are opened, every light, the TV and the radio are turned on loud, and the character shouts on arrival.",
-  "Sandbox_ALCTDC_ObliviousCost": "Trait Oblivious: points it gives"
+  "Sandbox_ALCTDC_ObliviousCost": "Trait Oblivious: points it gives",
+  "Sandbox_ALCTDC_DoorsHammerDurability": "Barricaded doors: hammer durability",
+  "Sandbox_ALCTDC_DoorsHammerDurability_tooltip": "Condition of the hammer that comes with barricaded doors (Well-Prepared, Barricaded Doors) when you get no other hammer."
 }

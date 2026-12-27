@@ -178,6 +178,8 @@ function ALCTDC.getConfig()
         restrictToFirstFloor = (sv.RestrictBarricadesToFirstFloor ~= false),  -- default true
 
         hammerDurability     = sv.HammerDurability or 2,
+        -- The hammer that comes with barricaded doors when you have none.
+        doorsHammerDurability = sv.DoorsHammerDurability or 1,
         nailsAmount          = sv.NailsAmount or 10,
         nailsRandom          = (sv.NailsRandomAmount == true),
         planksAmount         = sv.PlanksAmount or 2,

@@ -74,6 +74,16 @@ option ALCTDC.HammerDurability
     valueTranslation = ALCTDC_HammerDurabilities,
 }
 
+option ALCTDC.DoorsHammerDurability
+{
+    type = enum,
+    numValues = 6,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_DoorsHammerDurability,
+    valueTranslation = ALCTDC_HammerDurabilities,
+}
+
 option ALCTDC.NailsRandomAmount
 {
     type = boolean,

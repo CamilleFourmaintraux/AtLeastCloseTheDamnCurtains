@@ -360,14 +360,16 @@ function ALCTDC.giveSupplies(player, cfg)
     -- HAMMER (equipped in the primary hand, ready to use). Barricaded doors
     -- come with one when the character has none.
     local giveHammer = cfg.giveHammer
+    local hammerDurability = cfg.hammerDurability
     if not giveHammer and cfg.hammerIfNone then
         local ok, has = pcall(function() return inv:containsTypeRecurse("Hammer") end)
         giveHammer = not (ok and has)
+        hammerDurability = cfg.doorsHammerDurability or hammerDurability
     end
     if giveHammer then
         local hammer = instanceItem("Base.Hammer")
         if hammer then
-            local frac = ALCTDC.DURABILITY_FRACTIONS[cfg.hammerDurability] or 0.25
+            local frac = ALCTDC.DURABILITY_FRACTIONS[hammerDurability] or 0.25
             if hammer.getConditionMax and hammer.setCondition then
                 local maxCond = hammer:getConditionMax()
                 hammer:setCondition(math.max(1, math.floor(maxCond * frac + 0.5)))
@@ -489,6 +491,7 @@ function ALCTDC.giveSupplies(player, cfg)
     end
     if cfg.giveUnderwear then
         giveWorn(player, { "Base.Boxers_White" })
+        if player.isFemale and player:isFemale() then giveWorn(player, { "Base.Bra_Straps_Black" }) end
     end
     if cfg.giveFlashlight then
         local torch = instanceItem("Base.HandTorch")

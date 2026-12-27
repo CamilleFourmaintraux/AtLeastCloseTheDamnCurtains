@@ -93,7 +93,7 @@ local function featureLines(f, cfg, lines)
         add("UI_ALCTDC_TraitGives_Windows", getText(SIDES[cfg.windowBarricadeMode] or SIDES[ALCTDC.WINMODE_EXTERIOR]), planks)
         if cfg.restrictToFirstFloor then add("UI_ALCTDC_TraitGives_GroundFloor") end
     elseif f == "doors" then
-        add("UI_ALCTDC_TraitGives_Doors", pct(cfg.hammerDurability))
+        add("UI_ALCTDC_TraitGives_Doors", pct(cfg.doorsHammerDurability))
     elseif f == "hammer" then
         add("UI_ALCTDC_TraitGives_Hammer", pct(cfg.hammerDurability))
     elseif f == "nails" then
@@ -174,16 +174,44 @@ local function addFreeTraits(screen, list, bad)
     end
 end
 
+-- The traits already chosen keep the description they had when picked.
+local function refreshSelected(screen)
+    local list = screen.listboxTraitSelected
+    for _, item in ipairs(list and list.items or {}) do
+        if item.item and item.item.getDescription then item.tooltip = item.item:getDescription() end
+    end
+end
+
 local function patchCreation()
     local C = CharacterCreationProfession
     if not C or C.ALCTDC_patched then return end
     C.ALCTDC_patched = true
+
+    -- "Play" on the sandbox screen shows character creation BEFORE it saves
+    -- the settings, so the lists were filled with the previous ones.
+    local S = SandboxOptionsScreen
+    if S and S.setSandboxVars and not S.ALCTDC_patched then
+        S.ALCTDC_patched = true
+        local origSet = S.setSandboxVars
+        S.setSandboxVars = function(self, ...)
+            local r = origSet(self, ...)
+            pcall(function()
+                local screen = MainScreen.instance and MainScreen.instance.charCreationProfession
+                if screen and screen.repopulateTraitLists then
+                    screen:repopulateTraitLists()
+                    refreshSelected(screen)
+                end
+            end)
+            return r
+        end
+    end
 
     local origGood, origBad, origExcluded = C.populateTraitList, C.populateBadTraitList, C.isTraitExcluded
     C.populateTraitList = function(self, list)
         pcall(T.syncDescriptions)
         local r = origGood(self, list)
         pcall(addFreeTraits, self, list, false)
+        pcall(refreshSelected, self)
         return r
     end
     C.populateBadTraitList = function(self, list)
