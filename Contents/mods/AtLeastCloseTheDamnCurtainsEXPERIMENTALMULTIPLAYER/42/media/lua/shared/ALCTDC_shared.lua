@@ -136,8 +136,20 @@ function ALCTDC.request(player, command, args)
     end
 end
 
+-- One ALCTDC sandbox option. The live options first: in character creation
+-- SandboxVars may still hold the values of the previous game.
+function ALCTDC.readOption(name)
+    local ok, v = pcall(function()
+        local o = getSandboxOptions():getOptionByName("ALCTDC." .. name)
+        return o and o:getValue()
+    end)
+    if ok and v ~= nil then return v end
+    local sv = SandboxVars.ALCTDC
+    return sv and sv[name]
+end
+
 function ALCTDC.getConfig()
-    local sv = SandboxVars.ALCTDC or {}
+    local sv = setmetatable({}, { __index = function(_, k) return ALCTDC.readOption(k) end })
 
     -- Invalid range (max < min): fall back to defaults and warn, never crash.
     local pMin = sv.PlanksMinRandomAmount or ALCTDC.DEFAULT_PLANK_MIN
@@ -151,48 +163,33 @@ function ALCTDC.getConfig()
         pMax = ALCTDC.DEFAULT_PLANK_MAX
     end
 
+    -- What each feature does. Which features a character gets comes from their
+    -- traits (see ALCTDC_traits.lua and ALCTDC.getConfigFor).
     return {
         enabledFor           = sv.EnabledForCharacters or ALCTDC.CHARS_ALL,
         removeZombiesOnRespawn = (sv.RemoveZombiesOnRespawn ~= false),
-        closeCurtains        = (sv.CloseCurtains ~= false),
         addSheets            = (sv.AddSheets ~= false),
 
-        -- NOTE: the old "Barricade" master toggle is GONE. Barricading is now
-        -- driven entirely by WindowBarricadeMode (None by default) and
-        -- BarricadeDoors (false by default).
-        windowBarricadeMode  = sv.WindowBarricadeMode or ALCTDC.WINMODE_NONE,
-        barricadeDoors       = (sv.BarricadeDoors == true),
-
+        windowBarricadeMode  = sv.WindowBarricadeMode or ALCTDC.WINMODE_EXTERIOR,
         planksMin            = pMin,
         planksMax            = pMax,
-
         -- Barricades only on the ground floor (Z=0) unless disabled. Curtains
         -- and sheets are unaffected and still applied on every floor.
         restrictToFirstFloor = (sv.RestrictBarricadesToFirstFloor ~= false),  -- default true
 
-        giveHammer           = (sv.GiveHammerToPlayer == true),  -- default false
         hammerDurability     = sv.HammerDurability or 2,
-
-        -- No more give-toggles: an amount of 0 means "give none". Defaults 0.
-        nailsAmount          = sv.NailsAmount or 0,
+        nailsAmount          = sv.NailsAmount or 10,
         nailsRandom          = (sv.NailsRandomAmount == true),
-
-        planksAmount         = sv.PlanksAmount or 0,
+        planksAmount         = sv.PlanksAmount or 2,
         planksRandom         = (sv.PlanksRandomAmount == true),
 
         -- Food: enum amount (1=None) + optional dependency on food scarcity.
-        foodAmount           = sv.GiveFoodAmount or ALCTDC.FOODAMT_NONE,
+        foodAmount           = sv.GiveFoodAmount or 4,
         foodDependsOnScarcity = (sv.DependOnFoodScarcity ~= false),  -- default true
 
-        -- Weapon: enum choice (1=None default) + shared durability preset.
-        weaponChoice         = sv.GiveWeapon or 1,   -- default 1 = no weapon
+        -- Weapon: enum choice (1=None) + shared durability preset.
+        weaponChoice         = sv.GiveWeapon or ALCTDC.WEAPON_PISTOL_INDEX,
         weaponDurability     = sv.WeaponDurability or 4,  -- default 4 = high
-
-        givePencil           = (sv.GivePencil == true),
-        giveWatch            = (sv.GiveWatch == true),
-        giveFlashlight       = (sv.GiveFlashlight == true),
-
-        turnOnLight          = (sv.TurnOnLight ~= false),  -- default true
 
         -- TV / radio. on/off is independent of the preset channel/volume.
         tvOn                 = (sv.TVOn == true),
@@ -202,6 +199,17 @@ function ALCTDC.getConfig()
         radioChannel         = sv.RadioChannel or 1,
         radioVolume          = sv.RadioVolume or 3,
     }
+end
+
+-- The config of one character: what each feature does (getConfig), limited to
+-- the features their traits give. opts.admin: the admin menu's manual run,
+-- which applies every house feature some enabled trait gives.
+function ALCTDC.getConfigFor(player, opts)
+    local cfg = ALCTDC.getConfig()
+    local T = ALCTDC.Traits
+    if not (T and T.applyFeatures) then return cfg end
+    local F = (opts and opts.admin) and T.houseFeatures() or T.featuresOf(player)
+    return T.applyFeatures(cfg, F)
 end
 
 -- Weapon preset (1-based, matches sandbox-options order). Index 1 = none.
@@ -255,6 +263,7 @@ ALCTDC.CANNED_FOODS = {
 
 -- Volume preset (1-based). Index 1 = Unchanged (leave as-is).
 ALCTDC.DEVICE_VOLUMES = { nil, 0.0, 0.10, 0.25, 0.50, 0.75, 1.00 }
+ALCTDC.VOLUME_HIGHEST = 7
 
 -- TV channel preset (1-based). Index 1 = Unchanged (let vanilla decide).
 ALCTDC.TV_CHANNELS = {
@@ -295,6 +304,9 @@ local function applyDevice(deviceData, isTV, cfg)
         local chanPreset = isTV and cfg.tvChannel or cfg.radioChannel
         local volPreset  = isTV and cfg.tvVolume or cfg.radioVolume
         local turnOn     = isTV and cfg.tvOn or cfg.radioOn
+        -- Only the devices this character's traits set up.
+        if isTV and cfg.configureTV == false then return end
+        if not isTV and cfg.configureRadio == false then return end
 
         -- Channel: index 1 = Unchanged (leave as-is), else a channel value.
         local chan = chanTable[chanPreset]

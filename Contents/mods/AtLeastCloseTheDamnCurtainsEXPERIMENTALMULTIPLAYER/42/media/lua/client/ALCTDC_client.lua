@@ -120,7 +120,12 @@ local function onServerCommand(module, command, args)
         local b = sq and sq:getBuilding() or nil
         local buildingDef = b and b:getDef()
             or (player and player.getCurrentBuildingDef and player:getCurrentBuildingDef()) or nil
-        if player and buildingDef then ALCTDC.configureDevices(player, buildingDef, ALCTDC.getConfig()) end
+        if player and buildingDef then ALCTDC.configureDevices(player, buildingDef,
+            ALCTDC.getConfigFor(player, { admin = args and args.admin == true })) end
+    elseif command == "traitShout" then
+        -- Oblivious arrival shout (the server already made the noise).
+        local player = getSpecificPlayer(0)
+        if player and args and args.key then player:SayShout(getText(args.key)) end
     elseif command == "invisibleBarricadesResult" then
         local player = getSpecificPlayer(0)
         if player then showBarricadeResult(player, tonumber(args and args.removed) or 0) end

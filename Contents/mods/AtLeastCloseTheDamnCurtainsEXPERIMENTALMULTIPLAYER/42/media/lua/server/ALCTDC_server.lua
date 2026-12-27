@@ -24,6 +24,53 @@ local function syncHands(player)
     if isServer() then sendEquip(player) end
 end
 
+-- True when nothing is worn at this body location, nor at one that excludes it.
+local function locationFree(player, location)
+    local ok, free = pcall(function()
+        local worn = player:getWornItems()
+        local group = worn:getBodyLocationGroup()
+        for i = 0, worn:size() - 1 do
+            local other = worn:get(i):getLocation()
+            if other == location or group:isExclusive(location, other) then return false end
+        end
+        return true
+    end)
+    return ok and free == true
+end
+
+-- Wears an item already in the inventory. False if its place is taken.
+local function wear(player, item)
+    local location = item and item.getBodyLocation and item:getBodyLocation() or nil
+    if not location or not locationFree(player, location) then return false end
+    player:setWornItem(location, item)
+    if isServer() then pcall(sendClothing, player, location, item) end
+    pcall(triggerEvent, "OnClothingUpdated", player)
+    return true
+end
+
+-- Gives the first of these items whose place is free and wears it; if none is
+-- free, the first one goes in the inventory.
+local function giveWorn(player, fullTypes)
+    local inv = player:getInventory()
+    for _, fullType in ipairs(fullTypes) do
+        local item = instanceItem(fullType)
+        if item then
+            local location = item:getBodyLocation()
+            if location and locationFree(player, location) then
+                giveItem(inv, item)
+                wear(player, item)
+                return item
+            end
+        else
+            ALCTDC.warn("Unknown item id '" .. tostring(fullType) .. "' (skipped).")
+        end
+    end
+    local item = instanceItem(fullTypes[1])
+    if item then giveItem(inv, item) end
+    return item
+end
+ALCTDC.giveWorn = giveWorn
+
 -- Vanilla addSheet() takes a Sheet from the character's inventory. In
 -- singleplayer it silently skips when there is none, but on a server it tries
 -- to send the removal of a missing item and logs an error. So on a server we
@@ -310,8 +357,14 @@ function ALCTDC.giveSupplies(player, cfg)
     local inv = player:getInventory()
     if not inv then return end
 
-    -- HAMMER (equipped in the primary hand, ready to use).
-    if cfg.giveHammer then
+    -- HAMMER (equipped in the primary hand, ready to use). Barricaded doors
+    -- come with one when the character has none.
+    local giveHammer = cfg.giveHammer
+    if not giveHammer and cfg.hammerIfNone then
+        local ok, has = pcall(function() return inv:containsTypeRecurse("Hammer") end)
+        giveHammer = not (ok and has)
+    end
+    if giveHammer then
         local hammer = instanceItem("Base.Hammer")
         if hammer then
             local frac = ALCTDC.DURABILITY_FRACTIONS[cfg.hammerDurability] or 0.25
@@ -431,9 +484,11 @@ function ALCTDC.giveSupplies(player, cfg)
         else ALCTDC.warn("Unknown item id 'Base.Pencil' (skipped).") end
     end
     if cfg.giveWatch then
-        local watch = instanceItem("Base.WristWatch_Right_DigitalBlack")
-        if watch then giveItem(inv, watch)
-        else ALCTDC.warn("Unknown item id 'Base.WristWatch_Right_DigitalBlack' (skipped).") end
+        -- Worn on the right wrist, else the left, else in the inventory.
+        giveWorn(player, { "Base.WristWatch_Right_DigitalBlack", "Base.WristWatch_Left_DigitalBlack" })
+    end
+    if cfg.giveUnderwear then
+        giveWorn(player, { "Base.Boxers_White" })
     end
     if cfg.giveFlashlight then
         local torch = instanceItem("Base.HandTorch")
@@ -463,7 +518,7 @@ end
 -- Turn on the light switch(es) in the player's room; fall back to the whole
 -- building if we can't resolve the room. Wrapped in pcall because the light
 -- switch API is finicky and varies between builds.
-function ALCTDC.turnOnLights(player, buildingDef, sq)
+function ALCTDC.turnOnLights(player, buildingDef, sq, wholeBuilding)
     local function activateSwitch(sw)
         if not sw then return end
         pcall(function()
@@ -482,7 +537,7 @@ function ALCTDC.turnOnLights(player, buildingDef, sq)
 
     -- Preferred: just the player's current room.
     sq = sq or player:getCurrentSquare()
-    local room = sq and sq.getRoom and sq:getRoom() or nil
+    local room = (not wholeBuilding) and sq and sq.getRoom and sq:getRoom() or nil
     local switched = false
     if room and room.getLightSwitches then
         local list = room:getLightSwitches()
@@ -519,7 +574,7 @@ end
 function ALCTDC.applyToBuilding(player, buildingDef, opts)
     if not player or not buildingDef then return end
     opts = opts or {}
-    local cfg = ALCTDC.getConfig()
+    local cfg = ALCTDC.getConfigFor(player, { admin = not opts.giveSupplies })
 
     local rooms = buildingDef:getRooms()
     if not rooms then return end
@@ -599,7 +654,7 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
     end
 
     if cfg.turnOnLight then
-        ALCTDC.turnOnLights(player, buildingDef, opts.square)
+        ALCTDC.turnOnLights(player, buildingDef, opts.square, cfg.allLights)
     end
 
     -- TV/radio state only reaches other players when a CLIENT changes it
@@ -608,12 +663,16 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
     if isServer() then
         local tsq = opts.square or player:getCurrentSquare()
         sendServerCommand(player, "ALCTDC", "configureDevices",
-            tsq and { x = tsq:getX(), y = tsq:getY(), z = tsq:getZ() } or {})
+            { x = tsq and tsq:getX(), y = tsq and tsq:getY(), z = tsq and tsq:getZ(), admin = not opts.giveSupplies })
     else
         ALCTDC.configureDevices(player, buildingDef, cfg)
     end
 
-    if opts.giveSupplies then ALCTDC.giveSupplies(player, cfg) end
+    if opts.giveSupplies then
+        if cfg.negligent then ALCTDC.stripNegligent(player) end
+        ALCTDC.giveSupplies(player, cfg)
+        if cfg.oblivious then ALCTDC.applyOblivious(player, windows, doors) end
+    end
 
     ALCTDC.log((opts.giveSupplies and "Starting house" or "Building") .. " of " .. tostring(player:getUsername())
         .. ": " .. #windows .. " window(s), " .. #doors .. " door(s), " .. changed .. " changed.")
@@ -671,6 +730,109 @@ function ALCTDC.removeZombiesInBuilding(buildingDef)
         z:removeFromSquare()
     end
     return #inside
+end
+
+-- ============================ NEGLIGENT TRAIT ==============================
+
+-- Keys stay: the starting house is often locked.
+local function isKey(item)
+    if instanceof(item, "Key") then return true end
+    local t = item.getType and item:getType() or ""
+    return string.find(t, "KeyRing", 1, true) ~= nil
+end
+
+-- Starting house only: nothing in the hands, nothing worn, nothing carried
+-- (the vanilla starter kit included) but the keys, then a pair of boxers.
+function ALCTDC.stripNegligent(player)
+    local inv = player:getInventory()
+    if not inv then return end
+    player:setPrimaryHandItem(nil)
+    player:setSecondaryHandItem(nil)
+    syncHands(player)
+
+    local worn = {}
+    pcall(function()
+        local list = player:getWornItems()
+        for i = 0, list:size() - 1 do table.insert(worn, list:get(i):getItem()) end
+    end)
+    for _, item in ipairs(worn) do
+        if not isKey(item) then
+            local location = item:getBodyLocation()
+            player:removeWornItem(item)
+            if isServer() and location then pcall(sendClothing, player, location, nil) end
+        end
+    end
+
+    local carried = {}
+    local items = inv:getItems()
+    for i = 0, items:size() - 1 do table.insert(carried, items:get(i)) end
+    local removed = 0
+    for _, item in ipairs(carried) do
+        if not isKey(item) then
+            inv:Remove(item)
+            if isServer() then sendRemoveItemFromContainer(inv, item) end
+            removed = removed + 1
+        end
+    end
+    pcall(triggerEvent, "OnClothingUpdated", player)
+    if isServer() then pcall(syncVisuals, player) end
+    giveWorn(player, { "Base.Boxers_White" })
+    ALCTDC.log("Negligent: removed " .. removed .. " item(s) from " .. tostring(player:getUsername()) .. ".")
+end
+
+-- ============================ OBLIVIOUS TRAIT ==============================
+
+-- How far the arrival shout carries (about vanilla's own shout).
+ALCTDC.SHOUT_RADIUS = 40
+ALCTDC.SHOUT_VOLUME = 100
+
+local function openWindow(window, player)
+    if window:isBarricaded() then return end
+    local curtain = window:HasCurtains()
+    if curtain and curtain.isCurtainOpen and not curtain:isCurtainOpen() then curtain:ToggleDoor(player) end
+    if window:IsOpen() or window:isSmashed() or window:isPermaLocked() then return end
+    -- Most starting-house windows are locked: unlock first, as the trait means.
+    if window:isLocked() then window:setIsLocked(false) end
+    window:ToggleWindow(player)
+end
+
+local function openDoor(door, player)
+    if door:isBarricaded() then return end
+    if door:HasCurtains() and not door:isCurtainOpen() then
+        door:setCurtainOpen(true)
+        door:transmitSetCurtainOpen(true)
+    end
+    if door:IsOpen() then return end
+    -- Outside doors are usually locked (by key): unlock first.
+    if door:isLockedByKey() then door:setLockedByKey(false) end
+    if door:isLocked() then door:setIsLocked(false) end
+    door:ToggleDoor(player)
+end
+
+-- Starting house only. Opens the outside windows and doors, never removes a
+-- barricade, then shouts (a real noise that draws zombies in).
+function ALCTDC.applyOblivious(player, windows, doors)
+    local barricaded = false
+    for _, w in ipairs(windows) do
+        if ALCTDC.opensToOutside(w) then
+            if w:isBarricaded() then barricaded = true end
+            pcall(openWindow, w, player)
+        end
+    end
+    for _, d in ipairs(doors) do
+        if ALCTDC.opensToOutside(d) then
+            if d:isBarricaded() then barricaded = true end
+            pcall(openDoor, d, player)
+        end
+    end
+    local key = barricaded and "UI_ALCTDC_Shout_Cramped" or "UI_ALCTDC_Shout_LetsGo"
+    addSound(player, math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ()),
+        ALCTDC.SHOUT_RADIUS, ALCTDC.SHOUT_VOLUME)
+    if isServer() then
+        sendServerCommand(player, "ALCTDC", "traitShout", { key = key })
+    else
+        player:SayShout(getText(key))
+    end
 end
 
 -- ============================ CLIENT COMMANDS ==============================

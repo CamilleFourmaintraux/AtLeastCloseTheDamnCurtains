@@ -1,8 +1,8 @@
 name=At Least Close The Damn Curtains - Experimental Multiplayer
 id=AtLeastCloseTheDamnCurtainsEXPERIMENTALMULTIPLAYER
-description=Same as At Least Close The Damn Curtains (singleplayer and multiplayer). Used to try new features before they reach the main mod. Enable this or the main mod, not both. Available in EN, FR, ES, PT, IT, DE.
+description=At Least Close The Damn Curtains where every feature is a trait picked in character creation (curtains, barricades, light, TV/radio, supplies), each with its own cost and on/off setting. Used to try new features before they reach the main mod. Enable this or the main mod, not both. Singleplayer and multiplayer.
 poster=poster.png
 icon=poster.png
 author=Cam3
-modversion=1.11.0
+modversion=1.12.0
 incompatible=\AtLeastCloseTheDamnCurtains,\BarricadedTraitb42,\BarricadedTrait,\BarricadedStartb42,\BarricadedStart
