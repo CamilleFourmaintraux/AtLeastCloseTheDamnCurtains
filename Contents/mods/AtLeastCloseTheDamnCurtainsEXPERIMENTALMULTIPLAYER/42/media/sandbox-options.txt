@@ -68,7 +68,7 @@ option ALCTDC.HammerDurability
 {
     type = enum,
     numValues = 6,
-    default = 2,
+    default = 4,
     page = ALCTDC,
     translation = ALCTDC_HammerDurability,
     valueTranslation = ALCTDC_HammerDurabilities,

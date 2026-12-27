@@ -490,7 +490,7 @@ function ALCTDC.giveSupplies(player, cfg)
         giveWorn(player, { "Base.WristWatch_Right_DigitalBlack", "Base.WristWatch_Left_DigitalBlack" })
     end
     if cfg.giveUnderwear then
-        giveWorn(player, { "Base.Boxers_White" })
+        giveWorn(player, { "Base.Boxers_Silk_Black" })
         if player.isFemale and player:isFemale() then giveWorn(player, { "Base.Bra_Straps_Black" }) end
     end
     if cfg.giveFlashlight then
@@ -780,7 +780,7 @@ function ALCTDC.stripNegligent(player)
     end
     pcall(triggerEvent, "OnClothingUpdated", player)
     if isServer() then pcall(syncVisuals, player) end
-    giveWorn(player, { "Base.Boxers_White" })
+    giveWorn(player, { "Base.Boxers_Silk_Black" })
     if player.isFemale and player:isFemale() then giveWorn(player, { "Base.Bra_Straps_Black" }) end
     ALCTDC.log("Negligent: removed " .. removed .. " item(s) from " .. tostring(player:getUsername()) .. ".")
 end
@@ -814,7 +814,7 @@ local function openDoor(door, player)
     door:ToggleDoor(player)
 end
 
--- Starting house only. Opens the outside windows and doors, never removes a
+-- Starting house only. Opens the outside windows and every door, never removes a
 -- barricade, then shouts (a real noise that draws zombies in).
 function ALCTDC.applyOblivious(player, windows, doors)
     local barricaded = false
@@ -824,11 +824,10 @@ function ALCTDC.applyOblivious(player, windows, doors)
             pcall(openWindow, w, player)
         end
     end
+    -- Every door of the house, the inside ones too.
     for _, d in ipairs(doors) do
-        if ALCTDC.opensToOutside(d) then
-            if d:isBarricaded() then barricaded = true end
-            pcall(openDoor, d, player)
-        end
+        if ALCTDC.opensToOutside(d) and d:isBarricaded() then barricaded = true end
+        pcall(openDoor, d, player)
     end
     local key = barricaded and "UI_ALCTDC_Shout_Cramped" or "UI_ALCTDC_Shout_LetsGo"
     addSound(player, math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ()),

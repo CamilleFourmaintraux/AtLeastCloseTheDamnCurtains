@@ -177,7 +177,7 @@ function ALCTDC.getConfig()
         -- and sheets are unaffected and still applied on every floor.
         restrictToFirstFloor = (sv.RestrictBarricadesToFirstFloor ~= false),  -- default true
 
-        hammerDurability     = sv.HammerDurability or 2,
+        hammerDurability     = sv.HammerDurability or 4,
         -- The hammer that comes with barricaded doors when you have none.
         doorsHammerDurability = sv.DoorsHammerDurability or 1,
         nailsAmount          = sv.NailsAmount or 10,

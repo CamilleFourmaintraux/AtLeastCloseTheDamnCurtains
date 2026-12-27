@@ -197,7 +197,7 @@
   "Sandbox_ALCTDC_NegligentEnabled_tooltip": "Offers the bad trait Negligent: the character starts in boxers (and a bra for a woman), with nothing else (no clothes, weapon, food or starter kit; keys are kept).",
   "Sandbox_ALCTDC_NegligentCost": "Trait Negligent: points it gives",
   "Sandbox_ALCTDC_ObliviousEnabled": "Trait Oblivious",
-  "Sandbox_ALCTDC_ObliviousEnabled_tooltip": "Offers the bad trait Oblivious: the starting house's outside windows and doors are opened, every light, the TV and the radio are turned on loud, and the character shouts on arrival.",
+  "Sandbox_ALCTDC_ObliviousEnabled_tooltip": "Offers the bad trait Oblivious: the starting house's outside windows and all its doors are opened, every light, the TV and the radio are turned on loud, and the character shouts on arrival.",
   "Sandbox_ALCTDC_ObliviousCost": "Trait Oblivious: points it gives",
   "Sandbox_ALCTDC_DoorsHammerDurability": "Barricaded doors: hammer durability",
   "Sandbox_ALCTDC_DoorsHammerDurability_tooltip": "Condition of the hammer that comes with barricaded doors (Well-Prepared, Barricaded Doors) when you get no other hammer."

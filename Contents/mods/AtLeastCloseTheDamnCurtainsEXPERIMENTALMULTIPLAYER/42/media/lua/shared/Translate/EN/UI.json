@@ -69,7 +69,7 @@
   "UI_ALCTDC_TraitGives_TV": "- TV: %1, %2, volume %3.",
   "UI_ALCTDC_TraitGives_Radio": "- Radio: %1, %2, volume %3.",
   "UI_ALCTDC_TraitGives_Negligent": "- Starts in underwear, with nothing else but the keys.",
-  "UI_ALCTDC_TraitGives_Oblivious": "- Windows and doors open, every light, TV and radio on loud, and a shout on arrival.",
+  "UI_ALCTDC_TraitGives_Oblivious": "- Windows and every door open, every light, TV and radio on loud, and a shout on arrival.",
   "UI_ALCTDC_Shout_LetsGo": "Alright, let's go!",
   "UI_ALCTDC_Shout_Cramped": "Ugh, it's so cramped in here!"
 }
