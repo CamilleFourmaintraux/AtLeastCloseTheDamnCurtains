@@ -1,23 +1,5 @@
 VERSION = 1,
 
-option ALCTDC.EnabledForCharacters
-{
-    type = enum,
-    numValues = 4,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_EnabledForCharacters,
-    valueTranslation = ALCTDC_EnabledForCharactersValues,
-}
-
-option ALCTDC.RemoveZombiesOnRespawn
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_RemoveZombiesOnRespawn,
-}
-
 option ALCTDC.ActivationMode
 {
     type = enum,
@@ -56,6 +38,24 @@ option ALCTDC.ReadyCost
     default = 2,
     page = ALCTDC,
     translation = ALCTDC_ReadyCost,
+}
+
+option ALCTDC.EnabledForCharacters
+{
+    type = enum,
+    numValues = 4,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_EnabledForCharacters,
+    valueTranslation = ALCTDC_EnabledForCharactersValues,
+}
+
+option ALCTDC.RemoveZombiesOnRespawn
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_RemoveZombiesOnRespawn,
 }
 
 option ALCTDC.CloseCurtains
@@ -244,6 +244,14 @@ option ALCTDC.GiveWatch
     default = false,
     page = ALCTDC,
     translation = ALCTDC_GiveWatch,
+}
+
+option ALCTDC.GiveUnderwear
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveUnderwear,
 }
 
 option ALCTDC.GiveFlashlight

@@ -7,7 +7,7 @@
 --  * One trait: characters who took Prepared get every feature;
 --  * Two traits: Aware gives the house features (curtains, light, barricades,
 --    TV and radio), Ready the supplies (hammer, nails, planks, food, weapon,
---    flashlight, watch, pencil, house key).
+--    flashlight, watch, underwear, pencil, house key).
 -- The traits are only offered in the mode that uses them. Each has a cost
 -- setting (0 = free). The other sandbox settings still say what each feature
 -- does and whether it is on.
@@ -20,7 +20,7 @@ local T = ALCTDC.Traits
 -- Features. House features change the starting house; item features give
 -- something to carry.
 T.HOUSE_LIST = { "curtains", "light", "windows", "doors", "tv", "radio" }
-T.ITEMS_LIST = { "hammer", "nails", "planks", "food", "weapon", "flashlight", "watch", "pencil", "key" }
+T.ITEMS_LIST = { "hammer", "nails", "planks", "food", "weapon", "flashlight", "watch", "underwear", "pencil", "key" }
 T.ALL_LIST = {}
 T.HOUSE, T.ITEMS, T.ALL = {}, {}, {}
 for _, f in ipairs(T.HOUSE_LIST) do T.HOUSE[f] = true; T.ALL[f] = true; table.insert(T.ALL_LIST, f) end
@@ -99,6 +99,7 @@ function T.featureWorks(f, cfg)
     if f == "weapon" then return (cfg.weaponChoice or 1) > 1 end
     if f == "flashlight" then return cfg.giveFlashlight end
     if f == "watch" then return cfg.giveWatch end
+    if f == "underwear" then return cfg.giveUnderwear end
     if f == "pencil" then return cfg.givePencil end
     if f == "key" then return cfg.giveHouseKey end
     return true  -- tv, radio: their channel and volume are always set
@@ -149,6 +150,7 @@ function T.applyFeatures(cfg, F)
     if not F.weapon then c.weaponChoice = 1 end
     c.giveFlashlight = F.flashlight == true and cfg.giveFlashlight
     c.giveWatch = F.watch == true and cfg.giveWatch
+    c.giveUnderwear = F.underwear == true and cfg.giveUnderwear
     c.givePencil = F.pencil == true and cfg.givePencil
     c.giveHouseKey = F.key == true and cfg.giveHouseKey
     c.configureTV = F.tv == true

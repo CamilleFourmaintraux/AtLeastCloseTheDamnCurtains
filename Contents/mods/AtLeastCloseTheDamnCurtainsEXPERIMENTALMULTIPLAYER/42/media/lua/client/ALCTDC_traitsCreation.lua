@@ -114,6 +114,8 @@ local function featureLines(f, cfg, lines)
         add("UI_ALCTDC_TraitGives_Watch")
     elseif f == "pencil" then
         add("UI_ALCTDC_TraitGives_Pencil")
+    elseif f == "underwear" then
+        add("UI_ALCTDC_TraitGives_Underwear")
     elseif f == "key" then
         add("UI_ALCTDC_TraitGives_Key")
     elseif f == "tv" then

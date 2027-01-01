@@ -211,6 +211,7 @@ function ALCTDC.getConfig()
 
         givePencil           = (sv.GivePencil == true),
         giveWatch            = (sv.GiveWatch == true),
+        giveUnderwear        = (sv.GiveUnderwear == true),
         giveFlashlight       = (sv.GiveFlashlight == true),
         giveHouseKey         = (sv.GiveHouseKey ~= false),  -- default true
 

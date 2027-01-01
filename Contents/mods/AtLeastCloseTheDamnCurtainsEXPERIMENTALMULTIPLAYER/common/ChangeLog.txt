@@ -191,14 +191,16 @@ Added
   - Always on (default): every character, as before.
   - Off: the mod does nothing.
   - One trait: characters who take the Prepared trait get every feature.
-  - Two traits: Aware gives the house features (curtains, light, barricades, TV and radio), Ready the supplies (hammer, nails, planks, food, weapon, flashlight, watch, pencil, house key).
+  - Two traits: Aware gives the house features (curtains, light, barricades, TV and radio), Ready the supplies (hammer, nails, planks, food, weapon, flashlight, watch, underwear, pencil, house key).
 - A cost setting for each trait (0 = free). The traits are only offered in the mode that uses them, and their descriptions list what they give with your settings.
 - "Give a key to the house" (on by default): a key to your starting house, in your key ring if you have one. None if you already have a key that opens it.
 - Barricaded doors come with a hammer when you have none. "Barricaded doors: hammer durability" sets its condition, very low (10%) by default.
 - The watch is worn on the right wrist (else the left, else it goes in the inventory).
+- "Give underwear" (off by default): black silk boxers (and a bra for a woman), worn if you have none.
 
 Changed
 - The hammer you are given is at 75% by default.
+- "Characters affected" only applies when Activation is "Always on".
 
 Fixed
 - Changing a trait's cost in the sandbox after picking it (or loading it from a preset) now updates the points left.

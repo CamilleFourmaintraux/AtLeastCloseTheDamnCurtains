@@ -489,6 +489,11 @@ function ALCTDC.giveSupplies(player, cfg)
         -- Worn on the right wrist, else the left, else in the inventory.
         giveWorn(player, { "Base.WristWatch_Right_DigitalBlack", "Base.WristWatch_Left_DigitalBlack" })
     end
+    if cfg.giveUnderwear then
+        -- Black silk boxers (and a bra for a woman), worn if that place is free.
+        giveWorn(player, { "Base.Boxers_Silk_Black" })
+        if player.isFemale and player:isFemale() then giveWorn(player, { "Base.Bra_Straps_Black" }) end
+    end
     if cfg.giveFlashlight then
         local torch = instanceItem("Base.HandTorch")
         if torch then giveItem(inv, torch)
@@ -701,7 +706,10 @@ function ALCTDC.ensureRegistered(player)
     md.ALCTDC_charIndex = registerCharacter(player)
     if not md.ALCTDC_done then
         local cfg = ALCTDC.getConfig()
-        md.ALCTDC_skipSetup = not ALCTDC.isEnabledForCharacter(cfg.enabledFor, md.ALCTDC_charIndex)
+        -- "Characters affected" only applies when the mod is always on: with
+        -- traits, the player chooses per character.
+        md.ALCTDC_skipSetup = cfg.activation == ALCTDC.ACTIVATION_ALWAYS
+            and not ALCTDC.isEnabledForCharacter(cfg.enabledFor, md.ALCTDC_charIndex)
         local clearZombies = cfg.removeZombiesOnRespawn and md.ALCTDC_charIndex >= 2
         if md.ALCTDC_skipSetup and not clearZombies then
             md.ALCTDC_done = true
