@@ -176,6 +176,7 @@ function ALCTDC.getConfig()
         activation           = sv.ActivationMode or ALCTDC.ACTIVATION_ALWAYS,
         enabledFor           = sv.EnabledForCharacters or ALCTDC.CHARS_ALL,
         removeZombiesOnRespawn = (sv.RemoveZombiesOnRespawn ~= false),
+        disableHouseAlarms   = (sv.DisableHouseAlarms ~= false),  -- default true
         closeCurtains        = (sv.CloseCurtains ~= false),
         addSheets            = (sv.AddSheets ~= false),
 

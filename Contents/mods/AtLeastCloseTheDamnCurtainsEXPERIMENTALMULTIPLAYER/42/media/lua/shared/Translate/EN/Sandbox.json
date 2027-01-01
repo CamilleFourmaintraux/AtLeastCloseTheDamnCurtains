@@ -20,6 +20,8 @@
   "Sandbox_ALCTDC_EnabledForCharactersValues_option4": "Every character except the first",
   "Sandbox_ALCTDC_RemoveZombiesOnRespawn": "Remove zombies from your house on respawn",
   "Sandbox_ALCTDC_RemoveZombiesOnRespawn_tooltip": "After you die and respawn in the same save, removes the zombies inside the building your new character spawns in. The game already does this for your first character, but not after a respawn, so you could end up locked in a barricaded house with zombies. Applies even to characters excluded by 'Characters affected'.",
+  "Sandbox_ALCTDC_DisableHouseAlarms": "Deactivate house alarms",
+  "Sandbox_ALCTDC_DisableHouseAlarms_tooltip": "Turns off the alarm of a new character's starting house, so it doesn't go off when you spawn or respawn there.",
   "Sandbox_ALCTDC_CloseCurtains": "Close curtains",
   "Sandbox_ALCTDC_CloseCurtains_tooltip": "Automatically close every curtain in your starting house.",
   "Sandbox_ALCTDC_AddSheets": "Add sheets to curtain-less windows and doors",

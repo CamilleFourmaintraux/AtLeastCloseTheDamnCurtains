@@ -772,11 +772,41 @@ function ALCTDC.giveHouseKey(player, buildingDef)
     if not ok then ALCTDC.warn("House key not given: " .. tostring(err)) end
 end
 
+-- ============================ HOUSE ALARM ==================================
+
+-- The game sets off a building's alarm as soon as a character stands in it,
+-- even one who just spawned there. A new character's house alarm is turned
+-- off before that: at creation, from the map data (the squares may not be
+-- loaded yet).
+function ALCTDC.disableHouseAlarm(player)
+    if not player then return end
+    local md = player:getModData()
+    if md.ALCTDC_done or md.ALCTDC_alarmChecked then return end
+    local cfg = ALCTDC.getConfig()
+    if cfg.activation == ALCTDC.ACTIVATION_OFF or not cfg.disableHouseAlarms then return end
+    local ok, err = pcall(function()
+        local x, y, z = math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ())
+        local def = player.getCurrentBuildingDef and player:getCurrentBuildingDef() or nil
+        if not def then def = getWorld():getMetaGrid():getBuildingAt(x, y, z) end
+        if not def then def = getWorld():getMetaGrid():getBuildingAt(x, y) end
+        if not def then return end
+        md.ALCTDC_alarmChecked = true
+        if def:isAlarmed() then
+            def:setAlarmed(false)
+            ALCTDC.log("House alarm of " .. tostring(player:getUsername()) .. "'s starting house turned off.")
+        end
+    end)
+    if not ok then ALCTDC.warn("House alarm not checked: " .. tostring(err)) end
+end
+
+Events.OnCreatePlayer.Add(function(_, player) ALCTDC.disableHouseAlarm(player) end)
+
 -- ============================ CLIENT COMMANDS ==============================
 
 ALCTDC.MAX_START_RETRIES = 5
 
 local function applyStartingHouse(player)
+    ALCTDC.disableHouseAlarm(player)
     ALCTDC.ensureRegistered(player)
     local md = player:getModData()
     if md.ALCTDC_done then return end
@@ -844,6 +874,7 @@ function ALCTDC.onClientCommand(module, command, player, args)
     args = args or {}
 
     if command == "registerCharacter" then
+        ALCTDC.disableHouseAlarm(player)
         ALCTDC.ensureRegistered(player)
 
     elseif command == "applyStartingHouse" then

@@ -195,6 +195,7 @@ Added
 - A cost setting for each trait (0 = free). The traits are only offered in the mode that uses them, and their descriptions list what they give with your settings.
 - "Give a key to the house" (on by default): a key to your starting house, in your key ring if you have one. None if you already have a key that opens it.
 - Barricaded doors come with a hammer when you have none. "Barricaded doors: hammer durability" sets its condition, very low (10%) by default.
+- "Deactivate house alarms" (on by default): the alarm of a new character's starting house no longer goes off when you spawn or respawn there.
 - The watch is worn on the right wrist (else the left, else it goes in the inventory).
 - "Give underwear" (off by default): black silk boxers (and a bra for a woman), worn if you have none.
 

@@ -58,6 +58,14 @@ option ALCTDC.RemoveZombiesOnRespawn
     translation = ALCTDC_RemoveZombiesOnRespawn,
 }
 
+option ALCTDC.DisableHouseAlarms
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_DisableHouseAlarms,
+}
+
 option ALCTDC.CloseCurtains
 {
     type = boolean,
