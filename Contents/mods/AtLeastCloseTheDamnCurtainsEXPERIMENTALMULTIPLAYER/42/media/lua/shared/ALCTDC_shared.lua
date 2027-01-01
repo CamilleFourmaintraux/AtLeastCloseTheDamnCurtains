@@ -36,6 +36,12 @@ ALCTDC.FOODAMT_NONE = 1
 ALCTDC.DEFAULT_PLANK_MIN = 2
 ALCTDC.DEFAULT_PLANK_MAX = 3
 
+-- How the mod is activated (1-based, matches sandbox-options order).
+ALCTDC.ACTIVATION_ALWAYS = 1   -- every character gets every feature
+ALCTDC.ACTIVATION_OFF    = 2   -- nothing
+ALCTDC.ACTIVATION_ONE    = 3   -- Prepared: every feature
+ALCTDC.ACTIVATION_TWO    = 4   -- Aware: the house; Ready: the supplies
+
 -- Which characters the mod applies to (1-based, matches sandbox-options order).
 ALCTDC.CHARS_ALL            = 1
 ALCTDC.CHARS_FIRST_ONLY     = 2
@@ -163,37 +169,56 @@ function ALCTDC.getConfig()
         pMax = ALCTDC.DEFAULT_PLANK_MAX
     end
 
-    -- What each feature does. Which features a character gets comes from their
-    -- traits (see ALCTDC_traits.lua and ALCTDC.getConfigFor).
+    -- What each feature does, and whether it is on. With an activation by
+    -- trait, a character only gets the features of their trait (see
+    -- ALCTDC_traits.lua and ALCTDC.getConfigFor).
     return {
+        activation           = sv.ActivationMode or ALCTDC.ACTIVATION_ALWAYS,
         enabledFor           = sv.EnabledForCharacters or ALCTDC.CHARS_ALL,
         removeZombiesOnRespawn = (sv.RemoveZombiesOnRespawn ~= false),
+        closeCurtains        = (sv.CloseCurtains ~= false),
         addSheets            = (sv.AddSheets ~= false),
 
-        windowBarricadeMode  = sv.WindowBarricadeMode or ALCTDC.WINMODE_EXTERIOR,
+        -- Barricading is driven by WindowBarricadeMode (None by default) and
+        -- BarricadeDoors (false by default).
+        windowBarricadeMode  = sv.WindowBarricadeMode or ALCTDC.WINMODE_NONE,
+        barricadeDoors       = (sv.BarricadeDoors == true),
         planksMin            = pMin,
         planksMax            = pMax,
         -- Barricades only on the ground floor (Z=0) unless disabled. Curtains
         -- and sheets are unaffected and still applied on every floor.
         restrictToFirstFloor = (sv.RestrictBarricadesToFirstFloor ~= false),  -- default true
 
+        giveHammer           = (sv.GiveHammerToPlayer == true),  -- default false
         hammerDurability     = sv.HammerDurability or 4,
-        -- The hammer that comes with barricaded doors when you have none.
+        -- Barricaded doors come with a hammer when you have none.
+        hammerIfNone         = (sv.BarricadeDoors == true),
         doorsHammerDurability = sv.DoorsHammerDurability or 1,
-        nailsAmount          = sv.NailsAmount or 10,
+
+        -- An amount of 0 means "give none". Defaults 0.
+        nailsAmount          = sv.NailsAmount or 0,
         nailsRandom          = (sv.NailsRandomAmount == true),
-        planksAmount         = sv.PlanksAmount or 2,
+        planksAmount         = sv.PlanksAmount or 0,
         planksRandom         = (sv.PlanksRandomAmount == true),
 
-        -- Food: enum amount (1=None) + optional dependency on food scarcity.
-        foodAmount           = sv.GiveFoodAmount or 4,
+        -- Food: enum amount (1=None default) + optional dependency on food scarcity.
+        foodAmount           = sv.GiveFoodAmount or ALCTDC.FOODAMT_NONE,
         foodDependsOnScarcity = (sv.DependOnFoodScarcity ~= false),  -- default true
 
-        -- Weapon: enum choice (1=None) + shared durability preset.
-        weaponChoice         = sv.GiveWeapon or ALCTDC.WEAPON_PISTOL_INDEX,
+        -- Weapon: enum choice (1=None default) + shared durability preset.
+        weaponChoice         = sv.GiveWeapon or 1,
         weaponDurability     = sv.WeaponDurability or 4,  -- default 4 = high
 
+        givePencil           = (sv.GivePencil == true),
+        giveWatch            = (sv.GiveWatch == true),
+        giveFlashlight       = (sv.GiveFlashlight == true),
+        giveHouseKey         = (sv.GiveHouseKey ~= false),  -- default true
+
+        turnOnLight          = (sv.TurnOnLight ~= false),  -- default true
+
         -- TV / radio. on/off is independent of the preset channel/volume.
+        configureTV          = true,
+        configureRadio       = true,
         tvOn                 = (sv.TVOn == true),
         tvChannel            = sv.TVChannel or 1,   -- 1 = Unchanged
         tvVolume             = sv.TVVolume or 3,    -- 3 = Lowest (10%)
@@ -203,14 +228,14 @@ function ALCTDC.getConfig()
     }
 end
 
--- The config of one character: what each feature does (getConfig), limited to
--- the features their traits give. opts.admin: the admin menu's manual run,
--- which applies every house feature some enabled trait gives.
+-- The config of one character: the sandbox config, limited to the features
+-- their trait gives when the mod is activated by trait. opts.admin: the admin
+-- menu's manual run, which applies every house feature.
 function ALCTDC.getConfigFor(player, opts)
     local cfg = ALCTDC.getConfig()
     local T = ALCTDC.Traits
-    if not (T and T.applyFeatures) then return cfg end
-    local F = (opts and opts.admin) and T.houseFeatures() or T.featuresOf(player)
+    if not (T and T.featuresOf) then return cfg end
+    local F = (opts and opts.admin) and T.HOUSE or T.featuresOf(player, cfg)
     return T.applyFeatures(cfg, F)
 end
 

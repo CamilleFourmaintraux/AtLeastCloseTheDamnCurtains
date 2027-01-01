@@ -2,8 +2,10 @@
 -- ALCTDC_traitsCreation.lua   (CLIENT)
 -- =============================================================================
 -- Character creation follows the sandbox:
---  * a trait's cost (and the cost shown in the lists) comes from its setting;
---  * a disabled trait, or one whose features all do nothing, is not offered;
+--  * a trait's cost (and the cost shown in the lists) comes from its setting,
+--    and the points left follow when it changes after the trait was picked;
+--  * a trait is only offered in the activation mode that uses it, and when at
+--    least one of its features does something;
 --  * a trait set to cost 0 is still offered, for free (the game would hide it);
 --  * each description lists what the trait gives with the current settings.
 -- =============================================================================
@@ -112,18 +114,14 @@ local function featureLines(f, cfg, lines)
         add("UI_ALCTDC_TraitGives_Watch")
     elseif f == "pencil" then
         add("UI_ALCTDC_TraitGives_Pencil")
-    elseif f == "underwear" then
-        add("UI_ALCTDC_TraitGives_Underwear")
+    elseif f == "key" then
+        add("UI_ALCTDC_TraitGives_Key")
     elseif f == "tv" then
         table.insert(lines, deviceLine("UI_ALCTDC_TraitGives_TV", cfg.tvOn, "Sandbox_ALCTDC_TVChannels_option",
             cfg.tvChannel, cfg.tvVolume))
     elseif f == "radio" then
         table.insert(lines, deviceLine("UI_ALCTDC_TraitGives_Radio", cfg.radioOn, "Sandbox_ALCTDC_RadioChannels_option",
             cfg.radioChannel, cfg.radioVolume))
-    elseif f == "negligent" then
-        add("UI_ALCTDC_TraitGives_Negligent")
-    elseif f == "oblivious" then
-        add("UI_ALCTDC_TraitGives_Oblivious")
     end
 end
 
@@ -174,6 +172,47 @@ local function addFreeTraits(screen, list, bad)
     end
 end
 
+-- Points: the screen takes a trait's cost off when it is picked. When the
+-- sandbox changes that cost afterwards (back to the sandbox settings with the
+-- trait already chosen, or loaded from a preset), the points left must follow.
+local function countedCosts(screen)
+    screen.ALCTDC_counted = screen.ALCTDC_counted or {}
+    return screen.ALCTDC_counted
+end
+
+local function ourSelected(screen)
+    local found = {}
+    local list = screen.listboxTraitSelected
+    for i, item in ipairs(list and list.items or {}) do
+        local def = item.item
+        local t = def and def.getType and T.entryOf(def:getType())
+        if t then table.insert(found, { index = i, def = def, t = t }) end
+    end
+    return found
+end
+
+local function fixPoints(screen)
+    local counted = countedCosts(screen)
+    for _, s in ipairs(ourSelected(screen)) do
+        local now = s.def:getCost()
+        local before = counted[s.t.key]
+        if before == nil then
+            counted[s.t.key] = now
+        elseif before ~= now then
+            screen.pointToSpend = screen.pointToSpend - (now - before)
+            counted[s.t.key] = now
+        end
+    end
+end
+
+-- Chosen traits of ours the settings no longer offer are taken off.
+local function dropHidden(screen)
+    local found = ourSelected(screen)
+    for k = #found, 1, -1 do
+        if not T.available(found[k].t) then screen:removeTrait(found[k].index) end
+    end
+end
+
 -- The traits already chosen keep the description they had when picked.
 local function refreshSelected(screen)
     local list = screen.listboxTraitSelected
@@ -198,6 +237,8 @@ local function patchCreation()
             pcall(function()
                 local screen = MainScreen.instance and MainScreen.instance.charCreationProfession
                 if screen and screen.repopulateTraitLists then
+                    fixPoints(screen)
+                    dropHidden(screen)
                     screen:repopulateTraitLists()
                     refreshSelected(screen)
                 end
@@ -206,9 +247,36 @@ local function patchCreation()
         end
     end
 
+    local origAdd, origRemove = C.addTrait, C.removeTrait
+    C.addTrait = function(self, trait, ...)
+        local t = trait and trait.getType and T.entryOf(trait:getType())
+        local list = self.listboxTraitSelected
+        local had = t and list and list:contains(trait:getLabel())
+        local cost = t and trait:getCost()
+        local r = origAdd(self, trait, ...)
+        if t and not had then countedCosts(self)[t.key] = cost end
+        return r
+    end
+    C.removeTrait = function(self, index, ...)
+        local list = self.listboxTraitSelected
+        local item = list and list:getItem(index)
+        local def = item and item.item
+        local t = def and def.getType and T.entryOf(def:getType())
+        local counted = countedCosts(self)
+        local before, now = t and counted[t.key], t and def:getCost()
+        local r = origRemove(self, index, ...)
+        if t and not list:contains(def:getLabel()) then
+            -- The game gave back the current cost: give back what was taken.
+            if before ~= nil and now ~= nil then self.pointToSpend = self.pointToSpend - now + before end
+            counted[t.key] = nil
+        end
+        return r
+    end
+
     local origGood, origBad, origExcluded = C.populateTraitList, C.populateBadTraitList, C.isTraitExcluded
     C.populateTraitList = function(self, list)
         pcall(T.syncDescriptions)
+        pcall(fixPoints, self)
         local r = origGood(self, list)
         pcall(addFreeTraits, self, list, false)
         pcall(refreshSelected, self)

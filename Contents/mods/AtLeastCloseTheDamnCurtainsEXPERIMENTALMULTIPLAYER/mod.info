@@ -1,6 +1,6 @@
 name=At Least Close The Damn Curtains - Experimental Multiplayer
 id=AtLeastCloseTheDamnCurtainsEXPERIMENTALMULTIPLAYER
-description=At Least Close The Damn Curtains where every feature is a trait picked in character creation (curtains, barricades, light, TV/radio, supplies), each with its own cost and on/off setting. Used to try new features before they reach the main mod. Enable this or the main mod, not both. Singleplayer and multiplayer.
+description=At Least Close The Damn Curtains with an Activation setting: always on, off, or only for characters who take the Prepared trait (or Aware for the house and Ready for the supplies), each with its own cost. Also gives a key to the house. Used to try new features before they reach the main mod. Enable this or the main mod, not both. Singleplayer and multiplayer.
 poster=poster.png
 icon=poster.png
 author=Cam3

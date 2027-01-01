@@ -18,6 +18,54 @@ option ALCTDC.RemoveZombiesOnRespawn
     translation = ALCTDC_RemoveZombiesOnRespawn,
 }
 
+option ALCTDC.ActivationMode
+{
+    type = enum,
+    numValues = 4,
+    default = 1,
+    page = ALCTDC,
+    translation = ALCTDC_ActivationMode,
+    valueTranslation = ALCTDC_ActivationModes,
+}
+
+option ALCTDC.PreparedCost
+{
+    type = integer,
+    min = 0,
+    max = 20,
+    default = 3,
+    page = ALCTDC,
+    translation = ALCTDC_PreparedCost,
+}
+
+option ALCTDC.AwareCost
+{
+    type = integer,
+    min = 0,
+    max = 20,
+    default = 2,
+    page = ALCTDC,
+    translation = ALCTDC_AwareCost,
+}
+
+option ALCTDC.ReadyCost
+{
+    type = integer,
+    min = 0,
+    max = 20,
+    default = 2,
+    page = ALCTDC,
+    translation = ALCTDC_ReadyCost,
+}
+
+option ALCTDC.CloseCurtains
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_CloseCurtains,
+}
+
 option ALCTDC.AddSheets
 {
     type = boolean,
@@ -26,14 +74,30 @@ option ALCTDC.AddSheets
     translation = ALCTDC_AddSheets,
 }
 
+option ALCTDC.TurnOnLight
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_TurnOnLight,
+}
+
 option ALCTDC.WindowBarricadeMode
 {
     type = enum,
     numValues = 4,
-    default = 3,
+    default = 1,
     page = ALCTDC,
     translation = ALCTDC_WindowBarricadeMode,
     valueTranslation = ALCTDC_WindowBarricadeModes,
+}
+
+option ALCTDC.BarricadeDoors
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_BarricadeDoors,
 }
 
 option ALCTDC.PlanksMinRandomAmount
@@ -62,6 +126,14 @@ option ALCTDC.RestrictBarricadesToFirstFloor
     default = true,
     page = ALCTDC,
     translation = ALCTDC_RestrictBarricadesToFirstFloor,
+}
+
+option ALCTDC.GiveHammerToPlayer
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveHammerToPlayer,
 }
 
 option ALCTDC.HammerDurability
@@ -97,7 +169,7 @@ option ALCTDC.NailsAmount
     type = integer,
     min = 0,
     max = 100,
-    default = 10,
+    default = 0,
     page = ALCTDC,
     translation = ALCTDC_NailsAmount,
 }
@@ -115,7 +187,7 @@ option ALCTDC.PlanksAmount
     type = integer,
     min = 0,
     max = 4,
-    default = 2,
+    default = 0,
     page = ALCTDC,
     translation = ALCTDC_PlanksAmount,
 }
@@ -124,7 +196,7 @@ option ALCTDC.GiveFoodAmount
 {
     type = enum,
     numValues = 6,
-    default = 4,
+    default = 1,
     page = ALCTDC,
     translation = ALCTDC_GiveFoodAmount,
     valueTranslation = ALCTDC_GiveFoodAmounts,
@@ -142,7 +214,7 @@ option ALCTDC.GiveWeapon
 {
     type = enum,
     numValues = 17,
-    default = 17,
+    default = 1,
     page = ALCTDC,
     translation = ALCTDC_GiveWeapon,
     valueTranslation = ALCTDC_GiveWeapons,
@@ -156,6 +228,38 @@ option ALCTDC.WeaponDurability
     page = ALCTDC,
     translation = ALCTDC_WeaponDurability,
     valueTranslation = ALCTDC_WeaponDurabilities,
+}
+
+option ALCTDC.GivePencil
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GivePencil,
+}
+
+option ALCTDC.GiveWatch
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveWatch,
+}
+
+option ALCTDC.GiveFlashlight
+{
+    type = boolean,
+    default = false,
+    page = ALCTDC,
+    translation = ALCTDC_GiveFlashlight,
+}
+
+option ALCTDC.GiveHouseKey
+{
+    type = boolean,
+    default = true,
+    page = ALCTDC,
+    translation = ALCTDC_GiveHouseKey,
 }
 
 option ALCTDC.TVOn
@@ -212,400 +316,4 @@ option ALCTDC.RadioVolume
     page = ALCTDC,
     translation = ALCTDC_RadioVolume,
     valueTranslation = ALCTDC_DeviceVolumes,
-}
-
-option ALCTDC.SecretiveEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_SecretiveEnabled,
-}
-
-option ALCTDC.SecretiveCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 2,
-    page = ALCTDC,
-    translation = ALCTDC_SecretiveCost,
-}
-
-option ALCTDC.WellPreparedEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_WellPreparedEnabled,
-}
-
-option ALCTDC.WellPreparedCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 4,
-    page = ALCTDC,
-    translation = ALCTDC_WellPreparedCost,
-}
-
-option ALCTDC.HandymansKitEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_HandymansKitEnabled,
-}
-
-option ALCTDC.HandymansKitCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 2,
-    page = ALCTDC,
-    translation = ALCTDC_HandymansKitCost,
-}
-
-option ALCTDC.UtilityKitEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_UtilityKitEnabled,
-}
-
-option ALCTDC.UtilityKitCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 2,
-    page = ALCTDC,
-    translation = ALCTDC_UtilityKitCost,
-}
-
-option ALCTDC.CouchPotatoEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_CouchPotatoEnabled,
-}
-
-option ALCTDC.CouchPotatoCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_CouchPotatoCost,
-}
-
-option ALCTDC.StockpilerEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_StockpilerEnabled,
-}
-
-option ALCTDC.StockpilerCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 2,
-    page = ALCTDC,
-    translation = ALCTDC_StockpilerCost,
-}
-
-option ALCTDC.ArmedEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_ArmedEnabled,
-}
-
-option ALCTDC.ArmedCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 3,
-    page = ALCTDC,
-    translation = ALCTDC_ArmedCost,
-}
-
-option ALCTDC.DrawnCurtainsEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_DrawnCurtainsEnabled,
-}
-
-option ALCTDC.DrawnCurtainsCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_DrawnCurtainsCost,
-}
-
-option ALCTDC.LightsOnEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_LightsOnEnabled,
-}
-
-option ALCTDC.LightsOnCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_LightsOnCost,
-}
-
-option ALCTDC.BoardedWindowsEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_BoardedWindowsEnabled,
-}
-
-option ALCTDC.BoardedWindowsCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 3,
-    page = ALCTDC,
-    translation = ALCTDC_BoardedWindowsCost,
-}
-
-option ALCTDC.BarricadedDoorsEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_BarricadedDoorsEnabled,
-}
-
-option ALCTDC.BarricadedDoorsCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 2,
-    page = ALCTDC,
-    translation = ALCTDC_BarricadedDoorsCost,
-}
-
-option ALCTDC.HammerLoverEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_HammerLoverEnabled,
-}
-
-option ALCTDC.HammerLoverCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_HammerLoverCost,
-}
-
-option ALCTDC.NailHoarderEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_NailHoarderEnabled,
-}
-
-option ALCTDC.NailHoarderCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_NailHoarderCost,
-}
-
-option ALCTDC.LumberStashEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_LumberStashEnabled,
-}
-
-option ALCTDC.LumberStashCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_LumberStashCost,
-}
-
-option ALCTDC.BlackoutReadyEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_BlackoutReadyEnabled,
-}
-
-option ALCTDC.BlackoutReadyCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_BlackoutReadyCost,
-}
-
-option ALCTDC.PunctualEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_PunctualEnabled,
-}
-
-option ALCTDC.PunctualCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_PunctualCost,
-}
-
-option ALCTDC.NoteTakerEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_NoteTakerEnabled,
-}
-
-option ALCTDC.NoteTakerCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_NoteTakerCost,
-}
-
-option ALCTDC.SpareUnderwearEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_SpareUnderwearEnabled,
-}
-
-option ALCTDC.SpareUnderwearCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_SpareUnderwearCost,
-}
-
-option ALCTDC.TVWatcherEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_TVWatcherEnabled,
-}
-
-option ALCTDC.TVWatcherCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_TVWatcherCost,
-}
-
-option ALCTDC.RadioListenerEnabled
-{
-    type = boolean,
-    default = false,
-    page = ALCTDC,
-    translation = ALCTDC_RadioListenerEnabled,
-}
-
-option ALCTDC.RadioListenerCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 1,
-    page = ALCTDC,
-    translation = ALCTDC_RadioListenerCost,
-}
-
-option ALCTDC.NegligentEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_NegligentEnabled,
-}
-
-option ALCTDC.NegligentCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 3,
-    page = ALCTDC,
-    translation = ALCTDC_NegligentCost,
-}
-
-option ALCTDC.ObliviousEnabled
-{
-    type = boolean,
-    default = true,
-    page = ALCTDC,
-    translation = ALCTDC_ObliviousEnabled,
-}
-
-option ALCTDC.ObliviousCost
-{
-    type = integer,
-    min = 0,
-    max = 20,
-    default = 2,
-    page = ALCTDC,
-    translation = ALCTDC_ObliviousCost,
 }

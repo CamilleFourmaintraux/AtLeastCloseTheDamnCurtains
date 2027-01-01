@@ -489,10 +489,6 @@ function ALCTDC.giveSupplies(player, cfg)
         -- Worn on the right wrist, else the left, else in the inventory.
         giveWorn(player, { "Base.WristWatch_Right_DigitalBlack", "Base.WristWatch_Left_DigitalBlack" })
     end
-    if cfg.giveUnderwear then
-        giveWorn(player, { "Base.Boxers_Silk_Black" })
-        if player.isFemale and player:isFemale() then giveWorn(player, { "Base.Bra_Straps_Black" }) end
-    end
     if cfg.giveFlashlight then
         local torch = instanceItem("Base.HandTorch")
         if torch then giveItem(inv, torch)
@@ -521,7 +517,7 @@ end
 -- Turn on the light switch(es) in the player's room; fall back to the whole
 -- building if we can't resolve the room. Wrapped in pcall because the light
 -- switch API is finicky and varies between builds.
-function ALCTDC.turnOnLights(player, buildingDef, sq, wholeBuilding)
+function ALCTDC.turnOnLights(player, buildingDef, sq)
     local function activateSwitch(sw)
         if not sw then return end
         pcall(function()
@@ -540,7 +536,7 @@ function ALCTDC.turnOnLights(player, buildingDef, sq, wholeBuilding)
 
     -- Preferred: just the player's current room.
     sq = sq or player:getCurrentSquare()
-    local room = (not wholeBuilding) and sq and sq.getRoom and sq:getRoom() or nil
+    local room = sq and sq.getRoom and sq:getRoom() or nil
     local switched = false
     if room and room.getLightSwitches then
         local list = room:getLightSwitches()
@@ -657,7 +653,7 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
     end
 
     if cfg.turnOnLight then
-        ALCTDC.turnOnLights(player, buildingDef, opts.square, cfg.allLights)
+        ALCTDC.turnOnLights(player, buildingDef, opts.square)
     end
 
     -- TV/radio state only reaches other players when a CLIENT changes it
@@ -672,9 +668,8 @@ function ALCTDC.applyToBuilding(player, buildingDef, opts)
     end
 
     if opts.giveSupplies then
-        if cfg.negligent then ALCTDC.stripNegligent(player) end
         ALCTDC.giveSupplies(player, cfg)
-        if cfg.oblivious then ALCTDC.applyOblivious(player, windows, doors) end
+        if cfg.giveHouseKey then ALCTDC.giveHouseKey(player, buildingDef) end
     end
 
     ALCTDC.log((opts.giveSupplies and "Starting house" or "Building") .. " of " .. tostring(player:getUsername())
@@ -735,108 +730,39 @@ function ALCTDC.removeZombiesInBuilding(buildingDef)
     return #inside
 end
 
--- ============================ NEGLIGENT TRAIT ==============================
+-- ============================ HOUSE KEY ====================================
 
--- Keys stay: the starting house is often locked.
-local function isKey(item)
-    if instanceof(item, "Key") then return true end
-    local t = item.getType and item:getType() or ""
-    return string.find(t, "KeyRing", 1, true) ~= nil
-end
-
--- Starting house only: nothing in the hands, nothing worn, nothing carried
--- (the vanilla starter kit included) but the keys, then a pair of boxers
--- (and a bra for a woman).
-function ALCTDC.stripNegligent(player)
-    local inv = player:getInventory()
-    if not inv then return end
-    player:setPrimaryHandItem(nil)
-    player:setSecondaryHandItem(nil)
-    syncHands(player)
-
-    local worn = {}
-    pcall(function()
-        local list = player:getWornItems()
-        for i = 0, list:size() - 1 do table.insert(worn, list:get(i):getItem()) end
+-- A key to the starting house, in the key ring when there is one. None when
+-- the character already has one that opens it (the game, or another mod such
+-- as a spawn selector, may give one).
+function ALCTDC.giveHouseKey(player, buildingDef)
+    local ok, err = pcall(function()
+        local id = buildingDef:getKeyId()
+        if not id or id == -1 then return end
+        local inv = player:getInventory()
+        if inv:haveThisKeyId(id) then
+            ALCTDC.log("House key: " .. tostring(player:getUsername()) .. " already has one.")
+            return
+        end
+        local container = inv
+        local rok, ring = pcall(function() return inv:getFirstTagRecurse(ItemTag.KEY_RING) end)
+        if rok and ring and ring.getItemContainer and ring:getItemContainer() then
+            container = ring:getItemContainer()
+        end
+        local key = instanceItem("Base.Key1")
+        if not key then
+            ALCTDC.warn("Unknown item id 'Base.Key1' (skipped).")
+            return
+        end
+        key:setKeyId(id)
+        local sq = player:getCurrentSquare()
+        if sq then pcall(ItemPickerJava.keyNamerBuilding, key, sq) end
+        container:AddItem(key)
+        if isServer() then sendAddItemToContainer(container, key) end
+        ALCTDC.log("House key given to " .. tostring(player:getUsername())
+            .. (container ~= inv and " (key ring)." or "."))
     end)
-    for _, item in ipairs(worn) do
-        if not isKey(item) then
-            local location = item:getBodyLocation()
-            player:removeWornItem(item)
-            if isServer() and location then pcall(sendClothing, player, location, nil) end
-        end
-    end
-
-    local carried = {}
-    local items = inv:getItems()
-    for i = 0, items:size() - 1 do table.insert(carried, items:get(i)) end
-    local removed = 0
-    for _, item in ipairs(carried) do
-        if not isKey(item) then
-            inv:Remove(item)
-            if isServer() then sendRemoveItemFromContainer(inv, item) end
-            removed = removed + 1
-        end
-    end
-    pcall(triggerEvent, "OnClothingUpdated", player)
-    if isServer() then pcall(syncVisuals, player) end
-    giveWorn(player, { "Base.Boxers_Silk_Black" })
-    if player.isFemale and player:isFemale() then giveWorn(player, { "Base.Bra_Straps_Black" }) end
-    ALCTDC.log("Negligent: removed " .. removed .. " item(s) from " .. tostring(player:getUsername()) .. ".")
-end
-
--- ============================ OBLIVIOUS TRAIT ==============================
-
--- How far the arrival shout carries (about vanilla's own shout).
-ALCTDC.SHOUT_RADIUS = 40
-ALCTDC.SHOUT_VOLUME = 100
-
-local function openWindow(window, player)
-    if window:isBarricaded() then return end
-    local curtain = window:HasCurtains()
-    if curtain and curtain.isCurtainOpen and not curtain:isCurtainOpen() then curtain:ToggleDoor(player) end
-    if window:IsOpen() or window:isSmashed() or window:isPermaLocked() then return end
-    -- Most starting-house windows are locked: unlock first, as the trait means.
-    if window:isLocked() then window:setIsLocked(false) end
-    window:ToggleWindow(player)
-end
-
-local function openDoor(door, player)
-    if door:isBarricaded() then return end
-    if door:HasCurtains() and not door:isCurtainOpen() then
-        door:setCurtainOpen(true)
-        door:transmitSetCurtainOpen(true)
-    end
-    if door:IsOpen() then return end
-    -- Outside doors are usually locked (by key): unlock first.
-    if door:isLockedByKey() then door:setLockedByKey(false) end
-    if door:isLocked() then door:setIsLocked(false) end
-    door:ToggleDoor(player)
-end
-
--- Starting house only. Opens the outside windows and every door, never removes a
--- barricade, then shouts (a real noise that draws zombies in).
-function ALCTDC.applyOblivious(player, windows, doors)
-    local barricaded = false
-    for _, w in ipairs(windows) do
-        if ALCTDC.opensToOutside(w) then
-            if w:isBarricaded() then barricaded = true end
-            pcall(openWindow, w, player)
-        end
-    end
-    -- Every door of the house, the inside ones too.
-    for _, d in ipairs(doors) do
-        if ALCTDC.opensToOutside(d) and d:isBarricaded() then barricaded = true end
-        pcall(openDoor, d, player)
-    end
-    local key = barricaded and "UI_ALCTDC_Shout_Cramped" or "UI_ALCTDC_Shout_LetsGo"
-    addSound(player, math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ()),
-        ALCTDC.SHOUT_RADIUS, ALCTDC.SHOUT_VOLUME)
-    if isServer() then
-        sendServerCommand(player, "ALCTDC", "traitShout", { key = key })
-    else
-        player:SayShout(getText(key))
-    end
+    if not ok then ALCTDC.warn("House key not given: " .. tostring(err)) end
 end
 
 -- ============================ CLIENT COMMANDS ==============================
@@ -847,6 +773,13 @@ local function applyStartingHouse(player)
     ALCTDC.ensureRegistered(player)
     local md = player:getModData()
     if md.ALCTDC_done then return end
+
+    -- Activation "Off": the mod does nothing at all for this character.
+    if ALCTDC.getConfig().activation == ALCTDC.ACTIVATION_OFF then
+        md.ALCTDC_done = true
+        syncModData(player)
+        return
+    end
 
     local buildingDef = player.getCurrentBuildingDef and player:getCurrentBuildingDef() or nil
     if buildingDef then

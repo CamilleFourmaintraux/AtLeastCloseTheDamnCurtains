@@ -1,244 +1,32 @@
 module Base
 {
-    character_trait_definition alctdc:alctdc_secretive
+    character_trait_definition alctdc:alctdc_prepared
     {
         IsProfessionTrait = false,
         DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_secretive,
-        Cost = 2,
-        UIName = UI_trait_ALCTDC_Secretive,
-        UIDescription = UI_trait_ALCTDC_SecretiveDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_drawncurtains;alctdc:alctdc_lightson;alctdc:alctdc_oblivious,
-    }
-
-    character_trait_definition alctdc:alctdc_wellprepared
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_wellprepared,
-        Cost = 4,
-        UIName = UI_trait_ALCTDC_WellPrepared,
-        UIDescription = UI_trait_ALCTDC_WellPreparedDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_barricadeddoors;alctdc:alctdc_boardedwindows;alctdc:alctdc_lightson;alctdc:alctdc_negligent;alctdc:alctdc_oblivious,
-    }
-
-    character_trait_definition alctdc:alctdc_handymanskit
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_handymanskit,
-        Cost = 2,
-        UIName = UI_trait_ALCTDC_HandymansKit,
-        UIDescription = UI_trait_ALCTDC_HandymansKitDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_hammerlover;alctdc:alctdc_lumberstash;alctdc:alctdc_nailhoarder;alctdc:alctdc_negligent,
-    }
-
-    character_trait_definition alctdc:alctdc_utilitykit
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_utilitykit,
-        Cost = 2,
-        UIName = UI_trait_ALCTDC_UtilityKit,
-        UIDescription = UI_trait_ALCTDC_UtilityKitDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_blackoutready;alctdc:alctdc_negligent;alctdc:alctdc_notetaker;alctdc:alctdc_punctual;alctdc:alctdc_spareunderwear,
-    }
-
-    character_trait_definition alctdc:alctdc_couchpotato
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_couchpotato,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_CouchPotato,
-        UIDescription = UI_trait_ALCTDC_CouchPotatoDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_oblivious;alctdc:alctdc_radiolistener;alctdc:alctdc_tvwatcher,
-    }
-
-    character_trait_definition alctdc:alctdc_stockpiler
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_stockpiler,
-        Cost = 2,
-        UIName = UI_trait_ALCTDC_Stockpiler,
-        UIDescription = UI_trait_ALCTDC_StockpilerDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_negligent,
-    }
-
-    character_trait_definition alctdc:alctdc_armed
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_armed,
+        CharacterTrait = alctdc:alctdc_prepared,
         Cost = 3,
-        UIName = UI_trait_ALCTDC_Armed,
-        UIDescription = UI_trait_ALCTDC_ArmedDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_negligent,
+        UIName = UI_trait_ALCTDC_Prepared,
+        UIDescription = UI_trait_ALCTDC_PreparedDesc,
     }
 
-    character_trait_definition alctdc:alctdc_drawncurtains
+    character_trait_definition alctdc:alctdc_aware
     {
         IsProfessionTrait = false,
         DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_drawncurtains,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_DrawnCurtains,
-        UIDescription = UI_trait_ALCTDC_DrawnCurtainsDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_oblivious;alctdc:alctdc_secretive,
-    }
-
-    character_trait_definition alctdc:alctdc_lightson
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_lightson,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_LightsOn,
-        UIDescription = UI_trait_ALCTDC_LightsOnDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_oblivious;alctdc:alctdc_secretive;alctdc:alctdc_wellprepared,
-    }
-
-    character_trait_definition alctdc:alctdc_boardedwindows
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_boardedwindows,
-        Cost = 3,
-        UIName = UI_trait_ALCTDC_BoardedWindows,
-        UIDescription = UI_trait_ALCTDC_BoardedWindowsDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_oblivious;alctdc:alctdc_wellprepared,
-    }
-
-    character_trait_definition alctdc:alctdc_barricadeddoors
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_barricadeddoors,
+        CharacterTrait = alctdc:alctdc_aware,
         Cost = 2,
-        UIName = UI_trait_ALCTDC_BarricadedDoors,
-        UIDescription = UI_trait_ALCTDC_BarricadedDoorsDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_negligent;alctdc:alctdc_oblivious;alctdc:alctdc_wellprepared,
+        UIName = UI_trait_ALCTDC_Aware,
+        UIDescription = UI_trait_ALCTDC_AwareDesc,
     }
 
-    character_trait_definition alctdc:alctdc_hammerlover
+    character_trait_definition alctdc:alctdc_ready
     {
         IsProfessionTrait = false,
         DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_hammerlover,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_HammerLover,
-        UIDescription = UI_trait_ALCTDC_HammerLoverDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_handymanskit;alctdc:alctdc_negligent,
-    }
-
-    character_trait_definition alctdc:alctdc_nailhoarder
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_nailhoarder,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_NailHoarder,
-        UIDescription = UI_trait_ALCTDC_NailHoarderDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_handymanskit;alctdc:alctdc_negligent,
-    }
-
-    character_trait_definition alctdc:alctdc_lumberstash
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_lumberstash,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_LumberStash,
-        UIDescription = UI_trait_ALCTDC_LumberStashDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_handymanskit;alctdc:alctdc_negligent,
-    }
-
-    character_trait_definition alctdc:alctdc_blackoutready
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_blackoutready,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_BlackoutReady,
-        UIDescription = UI_trait_ALCTDC_BlackoutReadyDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_negligent;alctdc:alctdc_utilitykit,
-    }
-
-    character_trait_definition alctdc:alctdc_punctual
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_punctual,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_Punctual,
-        UIDescription = UI_trait_ALCTDC_PunctualDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_negligent;alctdc:alctdc_utilitykit,
-    }
-
-    character_trait_definition alctdc:alctdc_notetaker
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_notetaker,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_NoteTaker,
-        UIDescription = UI_trait_ALCTDC_NoteTakerDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_negligent;alctdc:alctdc_utilitykit,
-    }
-
-    character_trait_definition alctdc:alctdc_spareunderwear
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_spareunderwear,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_SpareUnderwear,
-        UIDescription = UI_trait_ALCTDC_SpareUnderwearDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_negligent;alctdc:alctdc_utilitykit,
-    }
-
-    character_trait_definition alctdc:alctdc_tvwatcher
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_tvwatcher,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_TVWatcher,
-        UIDescription = UI_trait_ALCTDC_TVWatcherDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_couchpotato;alctdc:alctdc_oblivious,
-    }
-
-    character_trait_definition alctdc:alctdc_radiolistener
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_radiolistener,
-        Cost = 1,
-        UIName = UI_trait_ALCTDC_RadioListener,
-        UIDescription = UI_trait_ALCTDC_RadioListenerDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_couchpotato;alctdc:alctdc_oblivious,
-    }
-
-    character_trait_definition alctdc:alctdc_negligent
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_negligent,
-        Cost = -3,
-        UIName = UI_trait_ALCTDC_Negligent,
-        UIDescription = UI_trait_ALCTDC_NegligentDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_armed;alctdc:alctdc_barricadeddoors;alctdc:alctdc_blackoutready;alctdc:alctdc_hammerlover;alctdc:alctdc_handymanskit;alctdc:alctdc_lumberstash;alctdc:alctdc_nailhoarder;alctdc:alctdc_notetaker;alctdc:alctdc_punctual;alctdc:alctdc_spareunderwear;alctdc:alctdc_stockpiler;alctdc:alctdc_utilitykit;alctdc:alctdc_wellprepared,
-    }
-
-    character_trait_definition alctdc:alctdc_oblivious
-    {
-        IsProfessionTrait = false,
-        DisabledInMultiplayer = false,
-        CharacterTrait = alctdc:alctdc_oblivious,
-        Cost = -2,
-        UIName = UI_trait_ALCTDC_Oblivious,
-        UIDescription = UI_trait_ALCTDC_ObliviousDesc,
-        MutuallyExclusiveTraits = alctdc:alctdc_barricadeddoors;alctdc:alctdc_boardedwindows;alctdc:alctdc_couchpotato;alctdc:alctdc_drawncurtains;alctdc:alctdc_lightson;alctdc:alctdc_radiolistener;alctdc:alctdc_secretive;alctdc:alctdc_tvwatcher;alctdc:alctdc_wellprepared,
+        CharacterTrait = alctdc:alctdc_ready,
+        Cost = 2,
+        UIName = UI_trait_ALCTDC_Ready,
+        UIDescription = UI_trait_ALCTDC_ReadyDesc,
     }
 }
