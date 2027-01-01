@@ -1,7 +1,7 @@
 {
   "Sandbox_ALCTDC": "At Least Close The Damn Curtains",
   "Sandbox_ALCTDC_ActivationMode": "Activation",
-  "Sandbox_ALCTDC_ActivationMode_tooltip": "Who gets the features below.\nAlways on: every character (see \"Characters affected\").\nOff: nobody, the mod does nothing.\nOne trait: characters who take the Prepared trait get every feature.\nTwo traits: the Aware trait gives the house features (curtains, light, barricades, TV and radio), the Ready trait the supplies (hammer, nails, planks, food, weapon, flashlight, watch, underwear, pencil, house key).\nThe settings below still say what each feature does and whether it is on. A trait whose features are all off is not offered.",
+  "Sandbox_ALCTDC_ActivationMode_tooltip": "Who gets the features below.\nAlways on: every character.\nOff: nobody, the mod does nothing.\nOne trait: characters who take the Prepared trait get every feature.\nTwo traits: the Aware trait gives the house features (curtains, light, barricades, TV and radio), the Ready trait the supplies (hammer, nails, planks, food, weapon, flashlight, watch, underwear, pencil, house key).\nThe settings below still say what each feature does and whether it is on. A trait whose features are all off is not offered, nor to a character left out by \"Characters affected\".",
   "Sandbox_ALCTDC_ActivationModes_option1": "Always on",
   "Sandbox_ALCTDC_ActivationModes_option2": "Off",
   "Sandbox_ALCTDC_ActivationModes_option3": "One trait (Prepared)",
@@ -13,7 +13,7 @@
   "Sandbox_ALCTDC_ReadyCost": "Ready trait: cost",
   "Sandbox_ALCTDC_ReadyCost_tooltip": "Points the Ready trait costs (Activation: Two traits). 0: free.",
   "Sandbox_ALCTDC_EnabledForCharacters": "Characters affected",
-  "Sandbox_ALCTDC_EnabledForCharacters_tooltip": "Which characters the mod applies to. Only works when Activation is \"Always on\": with One trait or Two traits, each player chooses per character by taking the trait. A new character is created each time you respawn after dying in the same save.",
+  "Sandbox_ALCTDC_EnabledForCharacters_tooltip": "Which characters the mod applies to. With Activation \"One trait\" or \"Two traits\", the traits are only offered to these characters (with \"Only the first character\", never again after the first one in this save). Does nothing when Activation is \"Off\". A new character is created each time you respawn after dying in the same save.",
   "Sandbox_ALCTDC_EnabledForCharactersValues_option1": "Every character",
   "Sandbox_ALCTDC_EnabledForCharactersValues_option2": "First character only",
   "Sandbox_ALCTDC_EnabledForCharactersValues_option3": "First two characters only",

@@ -35,7 +35,7 @@ option ALCTDC.ReadyCost
     type = integer,
     min = 0,
     max = 20,
-    default = 2,
+    default = 1,
     page = ALCTDC,
     translation = ALCTDC_ReadyCost,
 }

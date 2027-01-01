@@ -34,7 +34,7 @@ T.LIST = {
       mode = ALCTDC.ACTIVATION_ONE, features = T.ALL_LIST },
     { key = "aware",    id = "alctdc:alctdc_aware",    sv = "AwareCost",    ui = "Aware",    cost = 2,
       mode = ALCTDC.ACTIVATION_TWO, features = T.HOUSE_LIST },
-    { key = "ready",    id = "alctdc:alctdc_ready",    sv = "ReadyCost",    ui = "Ready",    cost = 2,
+    { key = "ready",    id = "alctdc:alctdc_ready",    sv = "ReadyCost",    ui = "Ready",    cost = 1,
       mode = ALCTDC.ACTIVATION_TWO, features = T.ITEMS_LIST },
 }
 T.BY_KEY, T.BY_ID = {}, {}

@@ -153,10 +153,38 @@ end
 
 -- ============================ CREATION SCREEN ==============================
 
+-- The number the character being created will get in this save (1 = the
+-- first), or nil when it can't be known here.
+function T.nextCharacterIndex()
+    local inGame = MainScreen and MainScreen.instance and MainScreen.instance.inGame
+    if not inGame then
+        -- Singleplayer from the main menu: a new game.
+        if not isClient() then return 1 end
+        return nil
+    end
+    if ALCTDC.lastCharIndex then return ALCTDC.lastCharIndex + 1 end
+    if not isClient() then
+        -- A singleplayer save loaded with a dead character.
+        local data = ModData.get("ALCTDC_Characters")
+        return ((data and data.sp0) or 0) + 1
+    end
+    return nil
+end
+
+-- "Characters affected": the traits are only offered to those characters.
+-- When the number can't be known (joining a server), they are offered and the
+-- server still applies nothing to a character not affected.
+function T.offered(t)
+    if not T.available(t) then return false end
+    local n = T.nextCharacterIndex()
+    if n == nil then return true end
+    return ALCTDC.isEnabledForCharacter(ALCTDC.getConfig().enabledFor, n)
+end
+
 local function hidden(def)
     if not def or not def.getType then return false end
     local t = T.entryOf(def:getType())
-    return t ~= nil and not T.available(t)
+    return t ~= nil and not T.offered(t)
 end
 T.isHidden = hidden
 
@@ -164,7 +192,7 @@ T.isHidden = hidden
 -- with the good traits, bad ones with the bad.
 local function addFreeTraits(screen, list, bad)
     for _, t in ipairs(T.LIST) do
-        if (t.cost < 0) == bad and T.cost(t) == 0 and T.available(t) then
+        if (t.cost < 0) == bad and T.cost(t) == 0 and T.offered(t) then
             local trait = T.trait(t.key)
             local def = trait and CharacterTraitDefinition.getCharacterTraitDefinition(trait)
             if def and not screen:isTraitExcluded(def) and not list:contains(def:getLabel()) then
@@ -211,7 +239,7 @@ end
 local function dropHidden(screen)
     local found = ourSelected(screen)
     for k = #found, 1, -1 do
-        if not T.available(found[k].t) then screen:removeTrait(found[k].index) end
+        if not T.offered(found[k].t) then screen:removeTrait(found[k].index) end
     end
 end
 

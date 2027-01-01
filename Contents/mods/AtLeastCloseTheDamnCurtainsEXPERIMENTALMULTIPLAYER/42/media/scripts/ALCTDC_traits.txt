@@ -25,7 +25,7 @@ module Base
         IsProfessionTrait = false,
         DisabledInMultiplayer = false,
         CharacterTrait = alctdc:alctdc_ready,
-        Cost = 2,
+        Cost = 1,
         UIName = UI_trait_ALCTDC_Ready,
         UIDescription = UI_trait_ALCTDC_ReadyDesc,
     }

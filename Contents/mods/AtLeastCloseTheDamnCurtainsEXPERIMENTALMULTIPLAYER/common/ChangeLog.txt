@@ -200,7 +200,7 @@ Added
 
 Changed
 - The hammer you are given is at 75% by default.
-- "Characters affected" only applies when Activation is "Always on".
+- "Characters affected" also decides who is offered the traits (One trait, Two traits). It does nothing when Activation is "Off".
 
 Fixed
 - Changing a trait's cost in the sandbox after picking it (or loading it from a preset) now updates the points left.

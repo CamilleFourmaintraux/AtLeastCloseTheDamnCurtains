@@ -706,10 +706,9 @@ function ALCTDC.ensureRegistered(player)
     md.ALCTDC_charIndex = registerCharacter(player)
     if not md.ALCTDC_done then
         local cfg = ALCTDC.getConfig()
-        -- "Characters affected" only applies when the mod is always on: with
-        -- traits, the player chooses per character.
-        md.ALCTDC_skipSetup = cfg.activation == ALCTDC.ACTIVATION_ALWAYS
-            and not ALCTDC.isEnabledForCharacter(cfg.enabledFor, md.ALCTDC_charIndex)
+        -- With traits, a character not affected is not offered them either
+        -- (character creation); this also covers a trait taken anyway.
+        md.ALCTDC_skipSetup = not ALCTDC.isEnabledForCharacter(cfg.enabledFor, md.ALCTDC_charIndex)
         local clearZombies = cfg.removeZombiesOnRespawn and md.ALCTDC_charIndex >= 2
         if md.ALCTDC_skipSetup and not clearZombies then
             md.ALCTDC_done = true

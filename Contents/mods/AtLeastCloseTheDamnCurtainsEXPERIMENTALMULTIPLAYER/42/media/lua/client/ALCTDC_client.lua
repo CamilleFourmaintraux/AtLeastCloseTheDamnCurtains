@@ -76,6 +76,10 @@ end
 function ALCTDC.tick(player)
     if not player then return end
     local md = player:getModData()
+    -- Character creation after a death offers the traits to the next one.
+    if md.ALCTDC_charIndex ~= nil and player:getPlayerNum() == 0 then
+        ALCTDC.lastCharIndex = md.ALCTDC_charIndex
+    end
 
     if md.ALCTDC_charIndex == nil and not registerSent[player] then
         registerSent[player] = true
