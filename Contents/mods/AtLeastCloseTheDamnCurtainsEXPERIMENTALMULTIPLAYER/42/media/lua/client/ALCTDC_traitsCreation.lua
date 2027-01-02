@@ -153,31 +153,42 @@ end
 
 -- ============================ CREATION SCREEN ==============================
 
--- The number the character being created will get in this save (1 = the
--- first), or nil when it can't be known here.
-function T.nextCharacterIndex()
-    local inGame = MainScreen and MainScreen.instance and MainScreen.instance.inGame
-    if not inGame then
-        -- Singleplayer from the main menu: a new game.
-        if not isClient() then return 1 end
-        return nil
-    end
-    if ALCTDC.lastCharIndex then return ALCTDC.lastCharIndex + 1 end
-    if not isClient() then
-        -- A singleplayer save loaded with a dead character.
-        local data = ModData.get("ALCTDC_Characters")
-        return ((data and data.sp0) or 0) + 1
-    end
-    return nil
+-- On a server, how many characters this player already had comes from the
+-- server's count (the ALCTDC_Characters global mod data, asked for when the
+-- creation screen needs it). state: nil (not asked), "asked" or "known".
+T.serverCount = T.serverCount or { state = nil, n = nil }
+
+local function askServerCount()
+    if T.serverCount.state then return end
+    T.serverCount.state = "asked"
+    local ok = pcall(function() ModData.request("ALCTDC_Characters") end)
+    ALCTDC.log(ok and "Asking the server how many characters you had." or "Could not ask the server how many characters you had.")
 end
 
--- "Characters affected": the traits are only offered to those characters.
--- When the number can't be known (joining a server), they are offered and the
--- server still applies nothing to a character not affected.
+-- The number the character being created will get in this save (1 = the
+-- first), or "pending" while the server has not answered.
+function T.nextCharacterIndex()
+    -- After a death in this session: the character who just died.
+    if ALCTDC.lastCharIndex then return ALCTDC.lastCharIndex + 1 end
+    if isClient() then
+        if T.serverCount.state == "known" then return T.serverCount.n + 1 end
+        askServerCount()
+        return "pending"
+    end
+    local inGame = MainScreen and MainScreen.instance and MainScreen.instance.inGame
+    -- Singleplayer from the main menu: a new game.
+    if not inGame then return 1 end
+    -- A singleplayer save loaded with a dead character.
+    local data = ModData.get("ALCTDC_Characters")
+    return ((data and data.sp0) or 0) + 1
+end
+
+-- "Characters affected": the traits are only offered to those characters
+-- (not before the server said which character this is).
 function T.offered(t)
     if not T.available(t) then return false end
     local n = T.nextCharacterIndex()
-    if n == nil then return true end
+    if n == "pending" then return false end
     return ALCTDC.isEnabledForCharacter(ALCTDC.getConfig().enabledFor, n)
 end
 
@@ -249,6 +260,32 @@ local function refreshSelected(screen)
     for _, item in ipairs(list and list.items or {}) do
         if item.item and item.item.getDescription then item.tooltip = item.item:getDescription() end
     end
+end
+
+-- The server answered: the lists are filled again with the traits this
+-- character is offered.
+local function onServerCount(key, data)
+    if key ~= "ALCTDC_Characters" then return end
+    local user = getClientUsername and getClientUsername() or nil
+    local n = 0
+    if type(data) == "table" and user and tonumber(data[user]) then n = tonumber(data[user]) end
+    T.serverCount.state, T.serverCount.n = "known", n
+    ALCTDC.log("The server says you had " .. tostring(n) .. " character(s) in this save.")
+    pcall(function()
+        local screen = CharacterCreationProfession.instance
+        if screen and screen.repopulateTraitLists and screen.listboxTraitSelected then
+            fixPoints(screen)
+            dropHidden(screen)
+            screen:repopulateTraitLists()
+            refreshSelected(screen)
+        end
+    end)
+end
+if Events.OnReceiveGlobalModData then Events.OnReceiveGlobalModData.Add(onServerCount) end
+
+-- A character was created: the next creation asks the server again.
+if Events.OnCreatePlayer then
+    Events.OnCreatePlayer.Add(function() T.serverCount.state, T.serverCount.n = nil, nil end)
 end
 
 local function patchCreation()
