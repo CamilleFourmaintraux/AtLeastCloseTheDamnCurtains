@@ -185,7 +185,22 @@ Fixed
 - The admin menu entry was shown to every player in multiplayer.
 [ ------ ]
 
-[ 01/02/27 v1.12.0 (Experimental Multiplayer only) ]
+[ 12/27/26 v1.12.0 (Experimental Multiplayer only) ]
+Added
+- Every feature is now a trait, picked in character creation. Groups: Secretive (curtains closed, sheets, light on), Well-Prepared (windows and doors barricaded, light on, a hammer if you have none), Handyman's Kit (hammer, nails, planks), Utility Kit (flashlight, watch, pencil, boxers) and Couch Potato (TV and radio). Alone: Stockpiler (canned food) and Armed (a weapon).
+- One trait per feature, off by default: Drawn Curtains, Lights On, Boarded Windows, Barricaded Doors, Hammer Lover, Nail Hoarder, Lumber Stash, Blackout Ready, Punctual, Note Taker, Spare Underwear, TV Watcher and Radio Listener. A group can't be taken with the traits it is made of.
+- Bad traits: Negligent (starts in boxers, and a bra for a woman, with nothing else but the keys) and Oblivious (windows and every door of the house open, inside ones too, every light, TV and radio on loud, a shout on arrival).
+- Each trait has two sandbox settings: enabled, and its cost (0 = free for every character who wants it). The descriptions list what each trait gives with your settings.
+- The watch is worn on the right wrist (else the left, else it goes in the inventory). New: boxers (and a bra for a woman), worn if you have none.
+- "Barricaded doors: hammer durability": the hammer that comes with barricaded doors when you get no other one, very low (10%) by default.
+- Translations of the traits and their settings in French, Spanish, Portuguese, Italian and German.
+
+Changed
+- The on/off settings of the features (close curtains, turn on the light, barricade doors, give a hammer, pencil, watch, flashlight) are replaced by the traits. The other settings stay and say how each feature works; "None" takes a feature out of every trait.
+- New defaults, now that the traits decide who gets what: windows barricaded on the outside, a hammer at 75%, 10 nails, 2 planks, a normal amount of food, a loaded M9 handgun.
+[ ------ ]
+
+[ 01/02/27 v1.13.0 (Experimental Multiplayer only) ]
 Added
 - "Activation" sandbox setting: who gets the mod's features.
   - Always on (default): every character, as before.
@@ -194,13 +209,12 @@ Added
   - Two traits: Aware gives the house features (curtains, light, barricades, TV and radio), Ready the supplies (hammer, nails, planks, food, weapon, flashlight, watch, underwear, pencil, house key).
 - A cost setting for each trait (0 = free). The traits are only offered in the mode that uses them, and their descriptions list what they give with your settings.
 - "Give a key to the house" (on by default): a key to your starting house, in your key ring if you have one. None if you already have a key that opens it.
-- Barricaded doors come with a hammer when you have none. "Barricaded doors: hammer durability" sets its condition, very low (10%) by default.
 - "Deactivate house alarms" (on by default): the alarm of a new character's starting house no longer goes off when you spawn or respawn there.
-- The watch is worn on the right wrist (else the left, else it goes in the inventory).
 - "Give underwear" (off by default): black silk boxers (and a bra for a woman), worn if you have none.
 
 Changed
-- The hammer you are given is at 75% by default.
+- The traits of 1.12.0 (one per feature, Negligent and Oblivious) are replaced by the Activation setting and its three traits. Characters who already have them keep them, but they are no longer offered and do nothing.
+- The on/off settings of the features (close curtains, turn on the light, barricade doors, give a hammer, pencil, watch, flashlight) are back, with the main mod's defaults.
 - "Characters affected" also decides who is offered the traits (One trait, Two traits). On a server, character creation asks the server which character this is before offering them. It does nothing when Activation is "Off".
 
 Fixed

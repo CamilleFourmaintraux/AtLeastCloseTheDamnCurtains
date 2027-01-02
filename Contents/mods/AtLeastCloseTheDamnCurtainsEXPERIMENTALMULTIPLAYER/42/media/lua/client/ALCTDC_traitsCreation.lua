@@ -195,7 +195,8 @@ end
 local function hidden(def)
     if not def or not def.getType then return false end
     local t = T.entryOf(def:getType())
-    return t ~= nil and not T.offered(t)
+    if t == nil then return T.isLegacy(def:getType()) end
+    return not T.offered(t)
 end
 T.isHidden = hidden
 

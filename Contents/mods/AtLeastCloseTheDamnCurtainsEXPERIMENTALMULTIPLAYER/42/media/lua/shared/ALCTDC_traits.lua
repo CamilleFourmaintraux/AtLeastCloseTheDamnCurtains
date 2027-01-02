@@ -45,6 +45,24 @@ for _, t in ipairs(T.LIST) do
     for _, f in ipairs(t.features) do t.has[f] = true end
 end
 
+-- Traits of version 1.12.0 (one trait per feature), still registered for the
+-- characters who have them (see registries.lua): never offered, no effect.
+T.LEGACY = {}
+for _, key in ipairs({ "alctdc_secretive", "alctdc_wellprepared", "alctdc_handymanskit", "alctdc_utilitykit", "alctdc_couchpotato", "alctdc_stockpiler", "alctdc_armed", "alctdc_drawncurtains", "alctdc_lightson", "alctdc_boardedwindows", "alctdc_barricadeddoors", "alctdc_hammerlover", "alctdc_nailhoarder", "alctdc_lumberstash", "alctdc_blackoutready", "alctdc_punctual", "alctdc_notetaker", "alctdc_spareunderwear", "alctdc_tvwatcher", "alctdc_radiolistener", "alctdc_negligent", "alctdc_oblivious" }) do
+    T.LEGACY["alctdc:" .. key] = true
+end
+
+function T.isLegacy(trait)
+    if trait == nil then return false end
+    local name = tostring(trait)
+    if T.LEGACY[name] then return true end
+    for id in pairs(T.LEGACY) do
+        local ok, res = pcall(function() return CharacterTrait.get(ResourceLocation.of(id)) end)
+        if ok and res ~= nil and (res == trait or tostring(res) == name) then return true end
+    end
+    return false
+end
+
 local traitCache = {}
 
 function T.trait(key)
