@@ -185,7 +185,7 @@ Fixed
 - The admin menu entry was shown to every player in multiplayer.
 [ ------ ]
 
-[ 01/01/27 v1.12.0 (Experimental Multiplayer only) ]
+[ 01/02/27 v1.12.0 (Experimental Multiplayer only) ]
 Added
 - "Activation" sandbox setting: who gets the mod's features.
   - Always on (default): every character, as before.

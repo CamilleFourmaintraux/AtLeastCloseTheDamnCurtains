@@ -98,7 +98,7 @@ description=[*][b]Off:[/b] the mod does nothing.
 description=[*][b]One trait:[/b] only characters who take the [b]Prepared[/b] trait get the features.
 description=[*][b]Two traits:[/b] [b]Aware[/b] gives the house features (curtains, light, barricades, TV and radio), [b]Ready[/b] the supplies (hammer, nails, planks, food, weapon, flashlight, watch, underwear, pencil, house key).
 description=[/list]
-description=Each trait has a cost setting (0 = free). The other settings still say what each feature does and whether it is on, and the trait descriptions show what each one gives with your settings. New too: a key to your starting house (on by default), and barricaded doors come with a hammer when you have none.
+description=Each trait has a cost setting (0 = free). The other settings still say what each feature does and whether it is on, and the trait descriptions show what each one gives with your settings. New too: a key to your starting house and no more house alarm going off when you spawn (both on by default), an option to start in underwear, and barricaded doors come with a hammer when you have none.
 description=The main mod is unchanged and works as before. Enable one or the other, not both.
 description=
 description=[h1]About the Screenshots[/h1]
@@ -119,5 +119,5 @@ description=[h1]Workshop ID[/h1]
 description=
 description=[b]Workshop ID:[/b] 3787420296
 description=[b]Mod ID:[/b] AtLeastCloseTheDamnCurtains
-tags=Build 42;Multiplayer;Realistic;QoL
+tags=Build 42;Balance;Multiplayer;Realistic;Silly/Fun;Traits;QoL
 visibility=public

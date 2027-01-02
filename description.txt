@@ -87,7 +87,16 @@ If you want me to add support for a specific language, please check the dedicate
 [*][b]Remove invisible barricades:[/b] cleans up invisible barricades left around a window or door by older versions.
 [/list]
 
-[b]What about the Experimental Multiplayer sub-mod?[/b] It is now the same as the main mod. If your server already uses it, it keeps working, and you can switch to the main mod at any time without losing anything. I will use it to try new features before they reach the main mod. Enable one or the other, not both.
+[h1]New in the Experimental sub-mod: traits[/h1]
+In [b]At Least Close The Damn Curtains - Experimental Multiplayer[/b], the new [b]Activation[/b] setting says who gets the mod's features:
+[list]
+[*][b]Always on (default):[/b] every character, as in the main mod.
+[*][b]Off:[/b] the mod does nothing.
+[*][b]One trait:[/b] only characters who take the [b]Prepared[/b] trait get the features.
+[*][b]Two traits:[/b] [b]Aware[/b] gives the house features (curtains, light, barricades, TV and radio), [b]Ready[/b] the supplies (hammer, nails, planks, food, weapon, flashlight, watch, underwear, pencil, house key).
+[/list]
+Each trait has a cost setting (0 = free). The other settings still say what each feature does and whether it is on, and the trait descriptions show what each one gives with your settings. New too: a key to your starting house and no more house alarm going off when you spawn (both on by default), an option to start in underwear, and barricaded doors come with a hammer when you have none.
+The main mod is unchanged and works as before. Enable one or the other, not both.
 
 [h1]About the Screenshots[/h1]
 
